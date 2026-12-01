@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
-import { Sora, Syne, JetBrains_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono, Syne, Fira_Code, Outfit } from "next/font/google";
 import "./globals.css";
 
 const baseUrl = "https://malcombuilder.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: "malcom.builder — Software Studio",
-  description: "Sistemas digitales de alto rendimiento. Scope cerrado, precio fijo y ejecución in-house de ingeniería.",
+  icons: {
+    icon: "/icon.svg",
+  },
+  title: "malcom.builder — Más Ventas, Automatización y Sistemas Propios",
+  description:
+    "Webs rápidas que convierten anuncios, asistentes de WhatsApp 24/7, bots de caja y sistemas propios para empresas y agencias. Precio cerrado en 24 hs.",
   openGraph: {
-    title: "malcom.builder — Software Studio",
-    description: "Sistemas digitales de alto rendimiento. Scope cerrado, precio fijo y ejecución in-house de ingeniería.",
+    title: "malcom.builder — Sistemas, Bots IA, APIs & Ingeniería Web",
+    description:
+      "Agentes WhatsApp con IA, bots de gestión operativa, sistemas en .NET 10 + SQL y sitios web de alta conversión.",
     url: baseUrl,
     siteName: "malcom.builder",
     images: [
@@ -18,49 +23,63 @@ export const metadata: Metadata = {
         url: `${baseUrl}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "malcom.builder — Software Studio",
+        alt: "malcom.builder — Software Engineering",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "malcom.builder — Software Studio",
-    description: "Sistemas digitales de alto rendimiento. Scope cerrado, precio fijo y ejecución in-house de ingeniería.",
+    title: "malcom.builder — Sistemas, Bots IA, APIs & Ingeniería Web",
+    description:
+      "Agentes WhatsApp con IA, bots operativos, sistemas en .NET 10 + SQL y desarrollo web en Next.js.",
     images: [`${baseUrl}/og-image.png`],
   },
 };
 
-const sora = Sora({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
 const syne = Syne({
   subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["700", "800"],
+  variable: "--font-syne",
+  weight: ["600", "700", "800"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "600"],
+  variable: "--font-ibm-plex-mono",
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-// Root layout — owns <html> and <body> (required by Next.js 16).
-// The locale-specific lang attribute is set client-side by LocaleLayout.
-// suppressHydrationWarning silences the expected mismatch.
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  variable: "--font-fira-code",
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html suppressHydrationWarning data-scroll-behavior="smooth">
-      <body className={`${sora.variable} ${syne.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-        {children}
-      </body>
+    <html
+      lang="es"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${inter.variable} ${syne.variable} ${ibmPlexMono.variable} ${firaCode.variable} ${outfit.variable}`}
+    >
+      <body>{children}</body>
     </html>
   );
 }

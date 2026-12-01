@@ -3,13 +3,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 import { HtmlLang } from "@/components/ui/HtmlLang";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
-import { ClientOnly } from "@/components/ui/ClientOnly";
-import { Starfield } from "@/components/ui/Starfield";
-// globals.css is imported in the root layout
+import { PointerSpotlight } from "@/components/ui/PointerSpotlight";
 
 type Locale = "es" | "en";
 
@@ -30,7 +27,11 @@ export async function generateMetadata({
     metadataBase: new URL(baseUrl),
     alternates: {
       canonical: url,
-      languages: { es: `${baseUrl}/es`, en: `${baseUrl}/en` },
+      languages: {
+        es: `${baseUrl}/es`,
+        en: `${baseUrl}/en`,
+        "x-default": `${baseUrl}/es`,
+      },
     },
     openGraph: {
       title: t("title"),
@@ -44,7 +45,7 @@ export async function generateMetadata({
           url: "https://malcombuilder.com/og-image.png",
           width: 1200,
           height: 630,
-          alt: "malcom.builder — Software Studio",
+          alt: "malcom.builder — Software Engineering Studio",
         },
       ],
     },
@@ -79,23 +80,39 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: "malcom.builder",
+    url: `https://malcombuilder.com/${locale}`,
+    email: "contact@malcombuilder.com",
+    telephone: "+5493412282853",
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "AR",
+    },
+    areaServed: ["AR", "UY", "CL", "ES", "US"],
+    knowsAbout: [
+      "WhatsApp AI Agents",
+      "Business Process Automation",
+      ".NET Software Systems",
+      "SQL Databases",
+      "High-Conversion Next.js Websites",
+    ],
+  };
+
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="dark"
-      enableSystem={false}
-      disableTransitionOnChange={false}
-    >
-      <NextIntlClientProvider messages={messages}>
-        <AnalyticsProvider>
-          {/* Sets document.documentElement.lang on the client */}
-          <HtmlLang locale={locale} />
-          <ClientOnly />
-          <ScrollProgress />
-          <Starfield />
-          {children}
-        </AnalyticsProvider>
-      </NextIntlClientProvider>
-    </ThemeProvider>
+    <NextIntlClientProvider messages={messages}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <AnalyticsProvider>
+        <HtmlLang locale={locale} />
+        <ScrollProgress />
+        <PointerSpotlight />
+        {children}
+      </AnalyticsProvider>
+    </NextIntlClientProvider>
   );
 }

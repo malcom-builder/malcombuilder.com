@@ -1,254 +1,400 @@
 {
-  "nav": {
-    "logo": "malcom.builder",
-    "services": "Services",
-    "projects": "Projects",
-    "method": "Method",
-    "about": "About",
-    "cta": "Build"
+  "meta": {
+    "title": "malcom.builder — More Leads, 24/7 Automation & Custom Systems",
+    "description": "Fast websites that convert ad spend, 24/7 WhatsApp AI assistants, cashflow bots, and custom business software. Fixed-price quote in 24h."
   },
-  "hero": {
-    "tagline": "Digital Product Studio",
-    "headline": "We build software that converts.",
-    "headline_accent": "End-to-end.",
-    "subheadline": "Slow agencies and surprise budgets are dead. We build your digital product with robust engineering, fixed pricing, and direct in-house execution.",
-    "cta_primary": "Start project →",
-    "cta_secondary": "View projects",
-    "trust_badge": "Solid architecture · Fixed price · Closed scope"
+  "nav": {
+    "about": "Approach",
+    "services": "What I solve",
+    "projects": "Results",
+    "method": "How I work",
+    "cta": "Get a quote"
+  },
+  "sidebar": {
+    "role": "Systems, Automation & Websites That Sell",
+    "bio": "I turn missed leads and manual busywork into tracked sales, 24/7 customer response, and clear operational control.",
+    "availability": "Proposal in < 24h · Fixed price",
+    "cta": "Quote my project"
+  },
+  "about": {
+    "heading": "Approach",
+    "paragraphs": [
+      "I help businesses, professionals, and agencies win more clients and replace fragile spreadsheets or repetitive admin work. You deal directly with me — realistic timelines and a fixed price upfront.",
+      "Start in days with a fast site that maximizes your ad spend or a 24/7 WhatsApp assistant, then scale into custom dashboards and internal systems. University-trained Software Developer in Argentina."
+    ]
   },
   "services": {
-    "badge": "Services",
-    "title": "How I build",
+    "heading": "What I solve",
     "items": [
       {
-        "title": "Operations",
-        "pain": "Agencies taking months. Shifting budgets. You wasting time managing the project.",
-        "solution": "Quote in 24h. Fixed price. Closed scope. Iterative delivery. You focus on your business."
+        "window": "5 – 12 days",
+        "title": "24/7 WhatsApp Assistant & Cashflow Bot",
+        "desc": "Stop losing after-hours leads or unlogged expenses: replies in 2 seconds, books calendar slots, and tracks daily cashflow from chat.",
+        "tags": ["< 2s reply", "Auto-booking", "Live cashflow", "WhatsApp / Telegram"],
+        "brief_profile": "automatizacion"
       },
       {
-        "title": "Technology",
-        "pain": "Slow-loading sites. Broken WordPress themes. Fragile systems that crash in production.",
-        "solution": "Clean architecture. Scalable stack. Constant monitoring. We ship code that never breaks."
+        "window": "5 – 18 days",
+        "title": "Websites That Turn Clicks Into Clients",
+        "desc": "Stop paying for ad clicks that bounce on slow pages. Loads in under 1 second, ranks on Google, and delivers ready-to-close inquiries.",
+        "tags": ["< 1s load", "Own /admin", "Google & Meta Ads", "WordPress Rescue"],
+        "brief_profile": "web"
       },
       {
-        "title": "Positioning",
-        "pain": "Generic designs. Sites that fail to project authority and hand over clients to your competition.",
-        "solution": "Premium, high-conversion interfaces. Design driven by B2B sales psychology."
+        "window": "20 – 45 days",
+        "title": "Custom Systems & End of Spreadsheet Chaos",
+        "desc": "Unify clients, inventory, balances, or bookings in one secure platform built around your team — with $0 per-user monthly fees.",
+        "tags": ["$0 per seat", "Role access", "API sync", ".NET 10 + SQL"],
+        "brief_profile": "sistema"
       },
       {
-        "title": "Internal Systems",
-        "pain": "Broken spreadsheets. Endless manual processes. Employees doing robot work.",
-        "solution": "Custom management software, CRMs, and ERPs. We automate your business so you can scale limitlessly."
+        "window": "Under NDA",
+        "title": "White-Label Tech Partner for Agencies",
+        "desc": "Deliver pixel-accurate Figma builds, portals, and AI bots under your agency brand with wholesale pricing and reliable deadlines.",
+        "tags": ["Your brand", "Wholesale rate", "Production showcase", "Strict NDA"],
+        "brief_profile": "agencia"
       }
     ]
   },
   "projects": {
-    "badge": "Projects",
-    "title": "Selected",
-    "view": "View project",
-    "view_all": "View all projects"
-  },
-  "projectPages": {
-    "zolfo-medicina-estetica": {
-      "tagline": "If a patient searches for a treatment and your site is slow, they book with your competitor.",
-      "description": "Zolfo had a premium clinic but a generic website. Patients searched for treatments and ended up elsewhere due to high friction.\n\nWe built a direct conversion engine. Each treatment ranks independently on Google. The patient arrives, browses instantly, and books via WhatsApp. Zero friction.\n\nResult: 62% lead conversion. 1,215 active users. 100% uptime.",
-      "featuresLabel": "What's included",
-      "features": [
-        { "title": "Individual SEO", "desc": "Organic ranking per treatment. You show up exactly when the patient is ready to buy." },
-        { "title": "WhatsApp conversion", "desc": "47% of visits end in a consultation. A direct flow with no bureaucratic forms." },
-        { "title": "Admin panel", "desc": "Total control over your content. Update prices and photos instantly. No developers needed." },
-        { "title": "Speed", "desc": "Millisecond load times. Google rewards you and the user never abandons the site." },
-        { "title": "Stability", "desc": "0% downtime. A down site is a closed business. We guarantee continuous operation." }
-      ],
-      "metrics": {
-        "title": "Metrics & Outcomes",
-        "tab_overview": "Overview",
-        "tab_channels": "Traffic Channels",
-        "tab_treatments": "Most Viewed",
-        "channels_desc": "Acquisition channels split (GA Sessions)",
-        "treatments_desc": "Views distribution per treatment (GA Page Views)",
-        "cards": [
-          { "label": "Lead Conversion", "value": "62.6%", "desc": "More than half of the visitors end up messaging to book. The site sells itself.", "isPositive": true },
-          { "label": "Booking Leads", "value": "761", "desc": "761 potential patients in a month. No additional ads, no extra effort.", "isPositive": true },
-          { "label": "Active Users", "value": "1,215", "desc": "1,215 people visited the clinic digitally. Far more than in person." },
-          { "label": "Page Views", "value": "6,227", "desc": "6,227 times someone explored a treatment. Every view is a purchase intent." }
-        ],
-        "channels": [
-          { "name": "Organic Social (Instagram)", "value": 955, "percent": "70%" },
-          { "name": "Organic Search (Google)", "value": 193, "percent": "14%" },
-          { "name": "Referrals (Linktree/Others)", "value": 103, "percent": "8%" },
-          { "name": "Direct Traffic", "value": 73, "percent": "5%" }
-        ],
-        "treatments": [
-          { "name": "Homepage (Home)", "value": 2421, "percent": "39%" },
-          { "name": "Treatments Catalog", "value": 1999, "percent": "32%" },
-          { "name": "Hyaluronic Acid", "value": 270, "percent": "4%" },
-          { "name": "Botox", "value": 236, "percent": "4%" },
-          { "name": "Bio-stimulators", "value": 119, "percent": "2%" }
-        ]
-      }
+    "heading": "Results",
+    "view_all": "See all 7 client cases & demos",
+    "view_case": "View case",
+    "visit_live": "Live site",
+    "request_demo": "Try demo",
+    "archive_title": "Client results & ready-to-deploy systems",
+    "archive_subtitle": "Measured commercial outcomes and software engines ready to adapt to your business.",
+    "filters": {
+      "all": "All (7)",
+      "automation": "24/7 Bots & Sales",
+      "web": "Commercial Webs",
+      "systems": "Management Systems"
     },
-    "nurestetica": {
-      "tagline": "Patient trust is won or lost in the first 3 seconds of load time.",
-      "description": "In aesthetics, the first impression is technical. A slow or generic site destroys brand authority before a word is read.\n\nNurEstética required a premium, immediate experience. We executed a radical redesign focused on speed and visual stability.\n\nResult: 100/100 Google real user experience score. 0.35s load time. Patients trust because the platform responds instantly.",
-      "featuresLabel": "What's included",
-      "features": [
-        { "title": "Design", "desc": "Design is not decoration. It is the first filter the patient uses to decide whether to trust." },
-        { "title": "Speed", "desc": "0.35 seconds load time. The patient visiting from a phone doesn't wait — and this site doesn't make them wait." },
-        { "title": "Booking", "desc": "Every section ends with a clear action step: book, consult, or see more. The path to an appointment is always just one click away." },
-        { "title": "Visual stability", "desc": "Perfect CLS: nothing shifts while loading. A small technical detail that makes a huge difference in perceived quality." },
-        { "title": "Infrastructure", "desc": "It works. Always. Without anyone having to remember to update or renew anything." }
-      ],
-      "metrics": {
-        "title": "Metrics & Performance",
-        "cards": [
-          { "label": "User Experience", "value": "100/100", "desc": "The maximum score possible. Measured on real users, not in a lab.", "isPositive": true },
-          { "label": "Load Speed", "value": "0.35s", "desc": "The site responds in a third of a second. The patient doesn't wait or close the tab.", "isPositive": true },
-          { "label": "Visual Stability", "value": "Perfect", "desc": "Nothing jumps, nothing shifts while loading. The user trusts from the first second.", "isPositive": true },
-          { "label": "SEO Optimization", "value": "100/100", "desc": "Max score from Google. Maximum organic visibility without paying for ads." }
-        ]
-      }
-    },
-    "authmotion": {
-      "tagline": "Absolute control over who accesses your platform. Enterprise-grade security from day one.",
-      "description": "As you scale, managing permissions becomes critical. An access flaw exposes sensitive data and destroys business reputation.\n\nAuthMotion is our enterprise-grade IAM module. Two-factor authentication, social login, and granular roles. Cleanly integrated into your current system.\n\nWe execute proven security. No third-party licenses, no per-user costs, zero risk.",
-      "featuresLabel": "What's included",
-      "features": [
-        { "title": "2FA", "desc": "A password alone is not enough. Two-factor authentication blocks 99% of unauthorized access — even if the password is known." },
-        { "title": "Social login", "desc": "Less friction at signup = more users completing the process. A single click with Google is enough." },
-        { "title": "Roles", "desc": "Define exactly who sees what. The new employee doesn't access what they shouldn't. The client doesn't modify what they mustn't." },
-        { "title": "Scalability", "desc": "Works exactly the same with 100 users as with 100,000. The infrastructure grows with the business, not the other way around." },
-        { "title": "Security", "desc": "Your customers' data is not yours to lose. Encryption, secure tokens, and industry best practices from day one." }
-      ],
-      "metrics": {
-        "title": "Architecture & Control",
-        "cards": [
-          { "label": "License", "value": "Free", "desc": "No monthly subscriptions. No depending on another company raising their prices." },
-          { "label": "Authentication", "value": "Two-Factor", "desc": "Even if they steal the password, they can't get in. Access requires the owner's phone.", "isPositive": true },
-          { "label": "Integration", "value": "Social Login", "desc": "Users register with Google. No long forms, no passwords to forget.", "isPositive": true },
-          { "label": "Portability", "value": "Docker", "desc": "Runs on AWS, Azure, or your own server. Without being locked into any provider." }
-        ]
-      }
-    },
-    "smartwallet": {
-      "tagline": "The complete financial hub: from immutable accounting to virtual cards and swaps.",
-      "description": "A digital wallet cannot have a margin of error. We built SmartWallet with Double-Entry Bookkeeping architecture to guarantee absolute accounting precision, paired with a modern and fast interface.\n\nFrom a comprehensive dashboard to virtual card management, transaction history, and an asset exchange system (swap) with automated receipts.\n\nAbsolute transactional precision and a flawless user experience.",
-      "featuresLabel": "What's included",
-      "features": [
-        { "title": "Double-entry", "desc": "Every cent that enters has a destination. Impossible for the balance to offset. Bank-grade accounting." },
-        { "title": "Virtual Cards", "desc": "Instant generation and management of virtual cards directly from the dashboard for secure purchases." },
-        { "title": "Swap System", "desc": "Real-time asset exchange with detailed automated receipts issued for every operation." },
-        { "title": "Comprehensive Dashboard", "desc": "Total control of cash flow, income, and expenses, with a clear and precise transaction history." },
-        { "title": "Security Vault", "desc": "Access keys and sensitive data live in a hardware vault, guaranteeing asset protection." }
-      ],
-      "metrics": {
-        "title": "Experience & Security",
-        "cards": [
-          { "label": "Ledger Precision", "value": "100%", "desc": "The balance never offsets thanks to the double-entry core architecture." },
-          { "label": "Asset Management", "value": "Swaps", "desc": "Real-time exchange natively integrated into the wallet.", "isPositive": true },
-          { "label": "Security", "value": "Vaulted", "desc": "Credentials and transactions signed in secure hardware.", "isPositive": true },
-          { "label": "Cards", "value": "Virtual", "desc": "Instant issuance of virtual cards for users." }
-        ]
-      }
-    },
-    "malcombuilder": {
-      "tagline": "The studio's showcase. Built to demonstrate speed, premium design, and B2B conversion.",
-      "description": "We don't use templates. This portfolio is a proof of concept of what we build for our clients: instant-loading interactive systems.\n\nWe leverage solid architecture to deliver a multi-language site that loads in milliseconds and scores 100/100 on Google.\n\nThis isn't decorative design; it's sales infrastructure.",
-      "featuresLabel": "What's included",
-      "features": [
-        { "title": "Premium interactive experience", "desc": "Fluid animations and micro-interactions that capture attention without slowing navigation." },
-        { "title": "Native multi-locale (ES/EN)", "desc": "Automatic detection and instant server-side language switching without page reloads." },
-        { "title": "State-of-the-art performance", "desc": "Perfect scores on Google's performance audits, ensuring top organic ranking." },
-        { "title": "Smooth Dark / Light toggle", "desc": "Intelligent adaptation to the user's color scheme with smooth, natural transitions." },
-        { "title": "Total SEO optimization", "desc": "Fully indexable site structure, automated sitemap, and dynamic metadata for maximum visibility." }
-      ],
-      "metrics": {
-        "title": "Optimization & Conversion",
-        "cards": [
-          { "label": "Conversion", "value": "Optimized", "desc": "Each section guides the visitor to the next step. Contact details are always visible." },
-          { "label": "Languages", "value": "ES / EN", "desc": "Spanish and English instantly. Without reloading the page.", "isPositive": true },
-          { "label": "Visual Style", "value": "Premium", "desc": "Editorial dark design with bold typography. The first impression that converts.", "isPositive": true },
-          { "label": "Performance", "value": "100/100", "desc": "Perfect score from Google. Instant loading, better organic ranking." }
-        ]
-      }
-    },
-    "pulse": {
-      "tagline": "Your platform crashed. If your clients find out before you do, you're losing money.",
-      "description": "Operating blind is an unacceptable business risk. One hour of downtime is lost revenue that you never recover.\n\nPulse is our in-house monitoring agent. It audits your systems every 5 minutes. If there's a drop or an expiring SSL certificate, it alerts you instantly via Telegram.\n\nTotal control, uptime history, and hard data to demand quality from your infrastructure providers.",
-      "featuresLabel": "What's included",
-      "features": [
-        { "title": "Monitoring", "desc": "Every 5 minutes, Pulse verifies that your site responds. If it doesn't, you know it before any customer does." },
-        { "title": "Alerts", "desc": "The warning reaches your phone in seconds. Not the next day, not when someone complains — in the moment." },
-        { "title": "SSL", "desc": "An expired certificate makes browsers show 'insecure site' to all your visitors. Pulse warns you before it happens." },
-        { "title": "Reports", "desc": "Each month, a PDF report with your uptime history. If your hosting fails frequently, you have the data to complain — or to switch." },
-        { "title": "Dashboard", "desc": "A panel where you can see in real time if everything is working. Green is green. Red is trouble." }
-      ],
-      "metrics": {
-        "title": "Vigilance & Alerts",
-        "cards": [
-          { "label": "Frequency", "value": "5 min", "desc": "Uptime check every 5 minutes. You know before your customers if something fails." },
-          { "label": "Alert Channel", "value": "Telegram", "desc": "Instant notification to your phone at the slightest downtime", "isPositive": true },
-          { "label": "Uptime History", "value": "100%", "desc": "Complete uptime log. If your hosting provider fails, you have the data to file a claim.", "isPositive": true },
-          { "label": "SSL Certificate", "value": "Automatic", "desc": "Warns before it expires. Prevents browsers from flagging your site as insecure." }
-        ]
+    "cards": {
+      "zolfo-medicina-estetica": {
+        "category": "Lead Generation + Admin",
+        "summary": "Went from Instagram-only to 678 qualified WhatsApp inquiries (15.9% conversion) ranking 21 service pages on Google.",
+        "tags": ["15.9% conversion", "678 WA leads", "21 Google URLs", "Self-managed"]
+      },
+      "whatsapp-ia": {
+        "category": "24/7 Sales & Booking",
+        "summary": "Replies to prospects in under 2 seconds with exact pricing, books Google Calendar slots, and alerts your team when a human is needed.",
+        "tags": ["< 2s reply", "Zero price errors", "Google Calendar", "Auto CRM"]
+      },
+      "cashflow-bot": {
+        "category": "Commercial Financial Clarity",
+        "summary": "Owners and field staff log expenses, freight, and payments via a short chat message and check real monthly profit instantly.",
+        "tags": ["3s per entry", "Live net margin", "Multi-partner", "Chat → Sheet / SQL"]
+      },
+      "nurestetica": {
+        "category": "Ad Spend Return",
+        "summary": "Cut paid-click drop-off by 65% by replacing a sluggish site with a 0.35s mobile experience wired to WhatsApp tracking.",
+        "tags": ["-65% ad bounce", "0.35s load", "Meta & Google Ads", "98/100 Mobile"]
+      },
+      "authmotion": {
+        "category": "Client & Staff Portals",
+        "summary": "Secure private portal login with 2FA and role permissions — protecting company data with $0 in monthly per-seat fees.",
+        "tags": ["$0 monthly seat fee", "2FA security", "Role permissions", ".NET 10"]
+      },
+      "pulse": {
+        "category": "24/7 Revenue Protection",
+        "summary": "Checks your site every 5 minutes to catch downtime before you lose ad leads, sending instant mobile alerts and monthly PDFs.",
+        "tags": ["5-min checks", "Instant alert", "PDF report", "24/7"]
+      },
+      "smartwallet": {
+        "category": "Billing & Client Balances",
+        "summary": "Error-proof accounting engine preventing balance drift or duplicate charges across deposits, wallets, and recurring payments.",
+        "tags": ["Zero balance drift", "No double charges", "Instant receipts", ".NET + SQL"]
       }
     }
   },
   "method": {
-    "badge": "Stack",
-    "title": "Tools",
-    "subtitle": "The stack I use to build"
-  },
-  "about": {
-    "label": "ABOUT",
-    "headline_part1": "Engineering.",
-    "headline_part2": "Precision. Results.",
-    "thesis": {
-      "text": "Software Studio. Technical architecture. Software engineering. Real growth for your business."
-    },
-    "who": {
-      "label": "WHO",
-      "name": "Malcom Foca",
-      "role": "Lead Software Architect",
-      "location": "Rosario → World"
-    },
-    "does": {
-      "label": "WHAT WE DO",
-      "bold": "We build digital systems that scale and generate revenue.",
-      "line1": "Platforms, web apps, and APIs. Technical development executed to optimize metrics and deliver results."
-    },
-    "how": {
-      "label": "HOW WE DO IT",
-      "bold": "Direct in-house execution. From strategy to production code.",
-      "line1": "Solid architectural decisions. AI to accelerate development.",
-      "line2": "Rigorous processes: closed scope, fixed price, scalable code. Zero improvisation."
-    },
-    "social": {
-      "instagram": "INSTAGRAM",
-      "linkedin": "LINKEDIN",
-      "email": "EMAIL"
+    "heading": "How I work",
+    "steps": [
+      {
+        "num": "01",
+        "title": "Clear quote in 24h",
+        "desc": "Tell me your goal and get two options with fixed pricing."
+      },
+      {
+        "num": "02",
+        "title": "Zero surprise fees",
+        "desc": "Written scope, timeline, and deliverables locked upfront."
+      },
+      {
+        "num": "03",
+        "title": "Weekly live progress",
+        "desc": "Test everything on your phone or laptop as it comes together."
+      },
+      {
+        "num": "04",
+        "title": "100% yours & monitored",
+        "desc": "Full ownership, zero lock-in, and 24/7 uptime surveillance."
+      }
+    ],
+    "stack_title": "Powered by",
+    "stack_groups": {
+      "backend": "Systems & Data",
+      "automation": "Bots & AI",
+      "frontend": "Web & Attribution"
     }
   },
   "cta": {
-    "pre_title": "The architecture is solved. Just bring your business.",
-    "heading": "ready?",
-    "button_text": "View brief →",
-    "sub": "Complete the technical brief. Fixed quote in 24h."
+    "index": "Get started",
+    "title": "Want more qualified leads or fewer manual tasks?",
+    "subtitle": "Answer 5 short questions in 2 minutes and receive a fixed-price proposal within 24 business hours.",
+    "primary": "Request a quote",
+    "whatsapp": "Message on WhatsApp",
+    "email": "contact@malcombuilder.com"
   },
   "footer": {
-    "tagline": "Software Studio",
-    "description": "End-to-end digital systems. Robust engineering. With conviction.",
-    "nav_title": "Navigation",
-    "social_title": "Social",
-    "bottom": "© 2026 malcom.builder · Rosario, Argentina · Built with Next.js & AI"
+    "tagline": "More sales, smart automation, and custom systems from Argentina.",
+    "rights": "© 2026 malcom.builder · Argentina",
+    "privacy": "Privacy"
   },
-  "toggle": {
-    "theme_dark":  "Switch to dark mode",
-    "theme_light": "Switch to light mode",
-    "lang": "Cambiar a Español"
+  "projectPages": {
+    "sections": {
+      "home": "Home",
+      "back": "Cases",
+      "showcase": "Live view",
+      "desktop_view": "Desktop",
+      "mobile_view": "Mobile",
+      "overview": "Business case",
+      "overview_title": "What held sales back, what I built & the result",
+      "problem_label": "Before",
+      "solution_label": "What I built",
+      "impact_label": "Business outcome",
+      "metrics": "Real numbers",
+      "stack": "Technology used",
+      "features": "What the business gains",
+      "links": "See it in action",
+      "prev": "Previous",
+      "next": "Next",
+      "more_projects": "More cases"
+    },
+    "whatsapp-ia": {
+      "tagline": "Your business replies in under 2 seconds 24/7, quotes exact prices, and books confirmed slots on Google Calendar.",
+      "problem": "Paid ad leads messaging at night or on weekends going cold while waiting hours for a reply.",
+      "solution": "WhatsApp assistant bound to your verified catalog, calendar, and CRM — automatically pausing when a human steps in.",
+      "impact": "More booked appointments without extra reception hours or lost prospects.",
+      "metrics": {
+        "title": "Direct business impact",
+        "cards": [
+          { "label": "Reply speed", "value": "< 2s", "desc": "Instant answers 24/7.", "isPositive": true },
+          { "label": "Wrong quotes", "value": "0%", "desc": "Strictly uses your verified prices.", "isPositive": true },
+          { "label": "Live preview", "value": "30 sec", "desc": "Tailored to your industry before buying.", "isPositive": true },
+          { "label": "Channel", "value": "WhatsApp", "desc": "Runs on your business number.", "isPositive": false }
+        ]
+      },
+      "featuresLabel": "Daily value for your team",
+      "features": [
+        { "title": "Books slots without back-and-forth", "desc": "Checks real availability and writes appointments straight to Google Calendar." },
+        { "title": "Hands over smoothly to staff", "desc": "Pauses itself and alerts you whenever a client needs personal attention." },
+        { "title": "Organizes every lead in your CRM", "desc": "Captures name, service requested, and buying readiness automatically." },
+        { "title": "Live in days", "desc": "Configured around your exact services, FAQs, and business hours." }
+      ],
+      "cta": {
+        "label": "Ready in 5 to 10 days",
+        "title": "Want your WhatsApp qualifying and booking clients 24/7?",
+        "button": "Quote my WhatsApp assistant"
+      }
+    },
+    "authmotion": {
+      "tagline": "Secure private portal for your clients, branches, or staff with $0 in monthly per-user licensing fees.",
+      "problem": "Paying steep monthly per-employee SaaS fees or risking company data behind weak logins.",
+      "solution": "Self-hosted login module with bank-grade 2FA, Google sign-in, and role-based permissions.",
+      "impact": "Complete control over who sees and edits company records without recurring seat costs.",
+      "metrics": {
+        "title": "Business advantages",
+        "cards": [
+          { "label": "Fee per user", "value": "$0 USD", "desc": "Add unlimited staff or clients.", "isPositive": true },
+          { "label": "Security", "value": "2FA QR", "desc": "Two-factor protection included.", "isPositive": true },
+          { "label": "Access", "value": "By role", "desc": "Each team member sees only their area.", "isPositive": true },
+          { "label": "Ownership", "value": "100%", "desc": "Runs on your own infrastructure.", "isPositive": false }
+        ]
+      },
+      "featuresLabel": "What your operation gains",
+      "features": [
+        { "title": "Custom roles for owners, admin & sales", "desc": "Control who can view, edit, or export sensitive records." },
+        { "title": "Fast, protected sign-in", "desc": "Email/password or Google login with automatic brute-force blocking." },
+        { "title": "One-click access revocation", "desc": "Cut off former staff or lost devices immediately." },
+        { "title": "Ready foundation", "desc": "Saves weeks when building any internal management system." }
+      ],
+      "cta": {
+        "label": "Internal systems",
+        "title": "Need a private portal for clients or your team?",
+        "button": "Request a quote"
+      }
+    },
+    "cashflow-bot": {
+      "tagline": "Log expenses, freight, and client payments with a 3-second chat message and see your real monthly profit anytime.",
+      "problem": "Paper receipts, forgotten field expenses, and reaching month-end unsure of net profit.",
+      "solution": "Telegram or WhatsApp bot where you or your team type '85000 freight, north delivery' and your ledger updates live.",
+      "impact": "Zero evenings wasted typing spreadsheets and instant visibility over cashflow and budgets.",
+      "metrics": {
+        "title": "Operational time saved",
+        "cards": [
+          { "label": "Daily logging", "value": "3 sec", "desc": "As fast as sending a text.", "isPositive": true },
+          { "label": "Live balance", "value": "< 1s", "desc": "Updates income, spend & margin.", "isPositive": true },
+          { "label": "Training", "value": "Zero", "desc": "Anyone on the team uses it day one.", "isPositive": true },
+          { "label": "Visibility", "value": "24/7", "desc": "Type /summary or /today from anywhere.", "isPositive": false }
+        ]
+      },
+      "featuresLabel": "What it solves",
+      "features": [
+        { "title": "Splits category and client note automatically", "desc": "A simple comma separates accounting category from job or client details." },
+        { "title": "Tracks remaining budget per area", "desc": "Shows how much of each monthly category cap has been used." },
+        { "title": "Financial dashboard in your pocket", "desc": "Check net margin, today's spend, upcoming bills, and USD reserves in 1s." },
+        { "title": "Built for partners & field teams", "desc": "Logs who recorded every entry without breaking spreadsheet formulas." }
+      ],
+      "cta": {
+        "label": "Ready in 5 to 12 days",
+        "title": "Want real-time business numbers straight from chat?",
+        "button": "Quote cashflow bot"
+      }
+    },
+    "pulse": {
+      "tagline": "Automated checks every 5 minutes so you never lose ad sales to a downed site or broken form.",
+      "problem": "Paying for Google or Instagram ads while your website is down and nobody notices.",
+      "solution": "288 automated daily checks with AI root-cause alerts and monthly executive PDF reports.",
+      "impact": "Peace of mind year-round and protected return on ad spend.",
+      "metrics": {
+        "title": "Continuous protection",
+        "cards": [
+          { "label": "Checkup", "value": "5 min", "desc": "24/7 automated surveillance.", "isPositive": true },
+          { "label": "Alert", "value": "Instant", "desc": "Issues caught before clients notice.", "isPositive": true },
+          { "label": "Mobile speed", "value": "Audited", "desc": "Ongoing Google performance checks.", "isPositive": true },
+          { "label": "Report", "value": "Monthly", "desc": "Clear PDF summary in your inbox.", "isPositive": false }
+        ]
+      },
+      "featuresLabel": "Included value",
+      "features": [
+        { "title": "Zero SSL or domain surprises", "desc": "Prevents browser security warnings before certificates expire." },
+        { "title": "Protects paid campaigns", "desc": "Ensures landing pages stay fast and reachable around the clock." },
+        { "title": "Fast root-cause diagnosis", "desc": "Pinpoints failures in seconds to minimize downtime." },
+        { "title": "Transparent monthly proof", "desc": "Executive uptime and speed report delivered every month." }
+      ],
+      "cta": {
+        "label": "Included in retainers",
+        "title": "Want your website or system watched 24/7?",
+        "button": "Ask about maintenance"
+      }
+    },
+    "zolfo-medicina-estetica": {
+      "tagline": "From Instagram-only to 678 qualified WhatsApp inquiries (15.9% conversion) with a self-managed admin panel.",
+      "problem": "Invisible on Google searches and reception bogged down answering repetitive basic questions.",
+      "solution": "Fast portal with 21 Google-ranked service pages, interactive selector qualifying patient intent, and private /admin.",
+      "impact": "678 tracked sales opportunities across 4,269 visits and faster booking at reception.",
+      "quote": "Patients arrive on WhatsApp knowing the exact treatment they want. It saves reception hours and positioned us as a reference.",
+      "quote_author": "Dr. Zolfo — Medical Director",
+      "metrics": {
+        "title": "Measured sales outcomes",
+        "tab_overview": "Leads & conversion",
+        "tab_lighthouse": "Google speed",
+        "cards": [
+          { "label": "Conversion", "value": "15.9%", "desc": "16 out of every 100 visits start a chat.", "isPositive": true },
+          { "label": "Qualified leads", "value": "678", "desc": "Direct WhatsApp inquiries tracked.", "isPositive": true },
+          { "label": "Captured visits", "value": "4,269", "desc": "Measured in the admin panel.", "isPositive": false },
+          { "label": "Ranked pages", "value": "21", "desc": "Service pages bringing Google traffic.", "isPositive": true }
+        ],
+        "lighthouse_desc": "Official Google scores:",
+        "lighthouse": [
+          { "name": "Desktop Speed", "value": "100 / 100", "percent": "100%" },
+          { "name": "Mobile Speed", "value": "98 / 100", "percent": "98%" },
+          { "name": "SEO", "value": "100 / 100", "percent": "100%" },
+          { "name": "Technical Quality", "value": "100 / 100", "percent": "100%" }
+        ]
+      },
+      "featuresLabel": "Why it brings clients every week",
+      "features": [
+        { "title": "Pre-qualifies buyers before they message", "desc": "Visitors pick their exact need and open WhatsApp with a clear request." },
+        { "title": "Shows up when buyers search Google", "desc": "Dedicated page per service built to capture local high-intent searches." },
+        { "title": "1-minute updates without a developer", "desc": "Staff updates photos, reviews, and promos from their own dashboard." },
+        { "title": "Shows which ads actually sell", "desc": "Tracks exact lead volume coming from Google Ads and Instagram." }
+      ],
+      "cta": {
+        "label": "Delivered in 12 to 18 days",
+        "title": "Want to turn website visitors into qualified WhatsApp leads?",
+        "button": "Quote a portal like this"
+      }
+    },
+    "smartwallet": {
+      "tagline": "Error-proof client balances, deposits, and payments with zero miscalculated totals or duplicate charges.",
+      "problem": "Spreadsheets or weak tools where bad signal or double clicks create duplicate charges and broken balances.",
+      "solution": "Financial ledger with immutable accounting entries, duplicate-charge protection, and instant receipts.",
+      "impact": "Complete confidence over every dollar or peso moving through your business.",
+      "metrics": {
+        "title": "Business guarantees",
+        "cards": [
+          { "label": "Balance errors", "value": "0", "desc": "Every credit and debit reconciles.", "isPositive": true },
+          { "label": "Double charges", "value": "0", "desc": "Blocks accidental retries.", "isPositive": true },
+          { "label": "Currencies", "value": "Multi-FX", "desc": "Handles local & USD balances.", "isPositive": true },
+          { "label": "Audit trail", "value": "100%", "desc": "Tamper-proof history per client.", "isPositive": false }
+        ]
+      },
+      "featuresLabel": "Direct business uses",
+      "features": [
+        { "title": "Client & supplier running balances", "desc": "Clear tracking of deposits, deliveries, and pending payments." },
+        { "title": "Instant payment receipts", "desc": "Verifiable receipt generated on every transaction." },
+        { "title": "Safe on unstable mobile networks", "desc": "Even if a user taps pay twice, it processes once." },
+        { "title": "Tailored to your workflow", "desc": "Fits distributors, service firms, property managers, or retail." }
+      ],
+      "cta": {
+        "label": "Management systems",
+        "title": "Need reliable billing, deposits, or client balance tracking?",
+        "button": "Quote system"
+      }
+    },
+    "nurestetica": {
+      "tagline": "65% fewer lost ad clicks thanks to a mobile site that opens in 0.35 seconds.",
+      "problem": "Over 70% of people clicking Instagram ads closed the old site before it finished loading.",
+      "solution": "Ultra-fast mobile-first rebuild with clear service pricing structure and one-tap WhatsApp contact.",
+      "impact": "Nearly doubled inquiry volume from the exact same ad budget.",
+      "metrics": {
+        "title": "Commercial improvement",
+        "cards": [
+          { "label": "Lost ad clicks", "value": "-65%", "desc": "Far more visitors stay and inquire.", "isPositive": true },
+          { "label": "Mobile open", "value": "0.35s", "desc": "Instant even on 4G connections.", "isPositive": true },
+          { "label": "Google score", "value": "98/100", "desc": "Up from 42/100 previously.", "isPositive": true },
+          { "label": "Ad tracking", "value": "Active", "desc": "Feeds Meta & Google algorithms.", "isPositive": false }
+        ]
+      },
+      "featuresLabel": "Why your ad budget goes further",
+      "features": [
+        { "title": "Loads before buyers lose patience", "desc": "Removes dead wait time between an Instagram tap and your offer." },
+        { "title": "Built to start conversations", "desc": "Replaces clunky forms nobody fills on mobile with direct WhatsApp." },
+        { "title": "Trains your ad algorithms", "desc": "Sends real lead signals back to Meta and Google Ads." },
+        { "title": "Builds instant trust", "desc": "Clean presentation that supports higher-ticket services." }
+      ],
+      "cta": {
+        "label": "Ready in 5 to 12 days",
+        "title": "Paying for ads but getting too few inquiries?",
+        "button": "Upgrade my website"
+      }
+    }
   },
-  "meta": {
-    "title": "malcom.builder — Software Studio",
-    "description": "Software Studio specializing in high-conversion systems at a fixed price. Fast delivery and in-house execution. Get your quote in 24h."
+  "privacy": {
+    "back": "Home",
+    "updated": "2026",
+    "title": "Privacy Policy",
+    "intro": "How information shared when requesting a quote on malcom.builder is protected.",
+    "sections": [
+      {
+        "title": "1. Used only to quote your project",
+        "body": "Your submission is reviewed solely by malcom (Argentina, contact@malcombuilder.com) to prepare your proposal."
+      },
+      {
+        "title": "2. Zero spam or third parties",
+        "body": "Only contact details and project context are requested. Never sold or shared."
+      },
+      {
+        "title": "3. Security",
+        "body": "Encrypted HTTPS traffic and secure email delivery."
+      },
+      {
+        "title": "4. Delete anytime",
+        "body": "Request modification or deletion anytime at contact@malcombuilder.com (Law 25.326 / GDPR)."
+      }
+    ]
   }
 }

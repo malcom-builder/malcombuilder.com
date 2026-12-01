@@ -1,17 +1,13 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { ProjectSectionNav } from "@/components/project/ProjectSectionNav";
-import { PageTransition } from "@/components/ui/PageTransition";
+import { SubpageChrome } from "@/components/layout/SubpageChrome";
 
-export default function ProjectsLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Navbar />
-      <ProjectSectionNav />
-      <main>
-        <PageTransition>{children}</PageTransition>
-      </main>
-      <Footer />
-    </>
-  );
+export default async function ProjectsLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+
+  return <SubpageChrome locale={locale}>{children}</SubpageChrome>;
 }

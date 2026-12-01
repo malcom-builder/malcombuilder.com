@@ -1,66 +1,165 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-// In-memory store for rate limiting (IP -> timestamps[])
+interface BriefPayload {
+  locale: string;
+  negocio_nombre: string;
+  negocio_actividad: string;
+  rubro: string;
+  ubicacion_id: string;
+  ubicacion: string;
+  proyecto_path: string;
+  proyecto_tipo: string;
+  proyecto_respuestas: Record<string, string | string[]>;
+  tiempos_urgencia: string;
+  tiempos_presupuesto_id: string;
+  tiempos_presupuesto: string;
+  tiempos_publicidad: string;
+  contacto_nombre: string;
+  contacto_email: string;
+  contacto_whatsapp: string;
+  contacto_origen: string;
+  contacto_notas: string;
+  consent: boolean;
+  honeypot: string;
+}
+
 const rateLimitMap = new Map<string, number[]>();
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 3;
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
-  const timestamps = rateLimitMap.get(ip) || [];
-  
-  // Filter out timestamps outside the window
-  const activeTimestamps = timestamps.filter(
-    (timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS
-  );
-  
-  if (activeTimestamps.length >= MAX_REQUESTS_PER_WINDOW) {
+  const timestamps = rateLimitMap.get(ip) ?? [];
+  const active = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+
+  if (active.length >= MAX_REQUESTS_PER_WINDOW) {
     return true;
   }
-  
-  activeTimestamps.push(now);
-  rateLimitMap.set(ip, activeTimestamps);
+
+  active.push(now);
+  rateLimitMap.set(ip, active);
   return false;
 }
 
-// Helper to calculate 24 business hours from now
-// Simple approximation: if weekend, reply by Tuesday. If weekday, reply by next business day.
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function readString(obj: Record<string, unknown>, key: string): string {
+  const val = obj[key];
+  return typeof val === "string" ? val.trim() : "";
+}
+
+function readRecord(obj: Record<string, unknown>, key: string): Record<string, string | string[]> {
+  const val = obj[key];
+  if (!val || typeof val !== "object" || Array.isArray(val)) return {};
+
+  const out: Record<string, string | string[]> = {};
+  for (const [entryKey, entryVal] of Object.entries(val)) {
+    if (typeof entryVal === "string") {
+      out[entryKey] = entryVal;
+    } else if (Array.isArray(entryVal)) {
+      out[entryKey] = entryVal.filter((item): item is string => typeof item === "string");
+    }
+  }
+  return out;
+}
+
+function parseBriefPayload(raw: unknown): BriefPayload | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+
+  return {
+    locale: readString(obj, "locale") || "es",
+    negocio_nombre: readString(obj, "negocio_nombre"),
+    negocio_actividad: readString(obj, "negocio_actividad"),
+    rubro: readString(obj, "rubro"),
+    ubicacion_id: readString(obj, "ubicacion_id"),
+    ubicacion: readString(obj, "ubicacion"),
+    proyecto_path: readString(obj, "proyecto_path"),
+    proyecto_tipo: readString(obj, "proyecto_tipo"),
+    proyecto_respuestas: readRecord(obj, "proyecto_respuestas"),
+    tiempos_urgencia: readString(obj, "tiempos_urgencia"),
+    tiempos_presupuesto_id: readString(obj, "tiempos_presupuesto_id"),
+    tiempos_presupuesto: readString(obj, "tiempos_presupuesto"),
+    tiempos_publicidad: readString(obj, "tiempos_publicidad"),
+    contacto_nombre: readString(obj, "contacto_nombre"),
+    contacto_email: readString(obj, "contacto_email"),
+    contacto_whatsapp: readString(obj, "contacto_whatsapp"),
+    contacto_origen: readString(obj, "contacto_origen"),
+    contacto_notas: readString(obj, "contacto_notas"),
+    consent: obj.consent === true,
+    honeypot: readString(obj, "honeypot"),
+  };
+}
+
+function calculateLeadScore(payload: BriefPayload): {
+  score: "VERDE" | "AMARILLO" | "ROJO";
+  reason: string;
+} {
+  const isFast = payload.tiempos_urgencia.toLowerCase().includes("1 a 2") ||
+    payload.tiempos_urgencia.toLowerCase().includes("1 to 2");
+
+  if (payload.tiempos_presupuesto_id === "below_floor") {
+    return {
+      score: "ROJO",
+      reason: "Presupuesto por debajo del piso mínimo de desarrollo completo (evaluar auditoría o ajuste puntual).",
+    };
+  }
+
+  if (isFast && payload.proyecto_path === "C") {
+    return {
+      score: "ROJO",
+      reason: "Plazo de 1-2 semanas incompatible con sistema a medida o migración completa.",
+    };
+  }
+
+  if (
+    payload.tiempos_presupuesto_id === "tbd" ||
+    payload.proyecto_path === "E" ||
+    (payload.tiempos_presupuesto_id === "tier_1" && payload.proyecto_path === "C")
+  ) {
+    return {
+      score: "AMARILLO",
+      reason: "Requiere validación rápida de alcance / Fase 1 por WhatsApp antes de cotizar.",
+    };
+  }
+
+  return {
+    score: "VERDE",
+    reason: "Alcance, plazo y presupuesto alineados con PRICING.md. Listo para diagnosticar y cerrar.",
+  };
+}
+
 function calculateBusinessDeadline(now: Date): string {
-  const day = now.getDay(); // 0: Sunday, 1: Monday, ..., 6: Saturday
+  const day = now.getDay();
   const deadlineDate = new Date(now);
-  
-  if (day === 5) {
-    // Friday -> Monday
+
+  if (day === 5 || day === 6) {
     deadlineDate.setDate(now.getDate() + 3);
-  } else if (day === 6) {
-    // Saturday -> Tuesday
-    deadlineDate.setDate(now.getDate() + 3);
-  } else if (day === 0) {
-    // Sunday -> Monday
-    deadlineDate.setDate(now.getDate() + 1);
   } else {
-    // Mon-Thu -> Next Day
     deadlineDate.setDate(now.getDate() + 1);
   }
-  
-  // Format as DD/MM/YYYY or DD de Mes
-  const options: Intl.DateTimeFormatOptions = {
+
+  const formatted = deadlineDate.toLocaleDateString("es-AR", {
     weekday: "long",
     day: "numeric",
     month: "long",
     timeZone: "America/Argentina/Buenos_Aires",
-  };
-  
-  const formatted = deadlineDate.toLocaleDateString("es-AR", options);
-  // Capitalize first letter
+  });
+
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get("x-forwarded-for") || "unknown-ip";
-    
+    const ip = request.headers.get("x-forwarded-for") ?? "unknown-ip";
     if (isRateLimited(ip)) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
@@ -68,122 +167,105 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
-    
-    // Honeypot check
-    if (body.honeypot) {
-      // Quietly return success to confuse bot
-      return NextResponse.json({ success: true, bot: true });
+    const rawBody: unknown = await request.json();
+    const payload = parseBriefPayload(rawBody);
+
+    if (!payload) {
+      return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
     }
 
-    const {
-      negocio_nombre,
-      rubro,
-      ubicacion,
-      proyecto_tipo,
-      proyecto_respuestas,
-      tiempos_urgencia,
-      tiempos_presupuesto,
-      tiempos_publicidad,
-      contacto_nombre,
-      contacto_email,
-      contacto_whatsapp,
-      contacto_origen,
-      contacto_notas,
-    } = body;
+    if (payload.honeypot) {
+      return NextResponse.json({ success: true });
+    }
 
-    // Validate required fields
     if (
-      !negocio_nombre ||
-      !rubro ||
-      !ubicacion ||
-      !proyecto_tipo ||
-      !tiempos_urgencia ||
-      !tiempos_presupuesto ||
-      !contacto_nombre ||
-      !contacto_email ||
-      !contacto_whatsapp
+      !payload.negocio_nombre ||
+      !payload.ubicacion ||
+      !payload.proyecto_tipo ||
+      !payload.tiempos_urgencia ||
+      !payload.tiempos_presupuesto ||
+      !payload.contacto_nombre ||
+      !payload.contacto_email ||
+      !payload.contacto_whatsapp ||
+      !payload.consent
     ) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Missing required fields or privacy consent" },
         { status: 400 }
       );
     }
 
     const resendApiKey = process.env.RESEND_API_KEY;
-    if (!resendApiKey) {
-      console.warn("RESEND_API_KEY is not defined. Email dispatch will be simulated.");
-    }
-    const resend = new Resend(resendApiKey || "mock-key");
-
-    // Map project type to a friendly Spanish string for the client email
-    const projectDescriptions: Record<string, string> = {
-      "Presencia digital (web, landing page)": "la presencia digital (web, landing page)",
-      "Tienda online (e-commerce)": "la tienda online (e-commerce)",
-      "Sistema con panel de gestión (admin, dashboard)": "el sistema con panel de gestión",
-      "Automatización o agente de IA": "la automatización o agente de IA",
-      "API o backend para mi aplicación": "la API o backend para tu aplicación",
-      "MVP de producto digital": "el MVP de tu producto digital",
-      "No tengo claro — necesito orientación": "la orientación tecnológica para tu idea",
-    };
-
-    const projectDesc = projectDescriptions[proyecto_tipo] || "tu proyecto digital";
+    const { score, reason } = calculateLeadScore(payload);
     const deadlineString = calculateBusinessDeadline(new Date());
 
-    // Flag budget under $800 USD with a yellow circle
-    const isLowBudget = tiempos_presupuesto === "Menos de $800 USD";
-    const budgetFlag = isLowBudget ? "🟡 [BAJO PRESUPUESTO]" : "";
-    const subjectInternal = `${budgetFlag} Nuevo brief — ${negocio_nombre} — ${rubro}`;
+    const subjectInternal = `[${score}] Nuevo brief — ${payload.negocio_nombre} (${payload.proyecto_path || "G"})`;
 
-    // Format project-specific details as HTML list items
-    const answersHtml = Object.entries(proyecto_respuestas || {})
+    const answersHtml = Object.entries(payload.proyecto_respuestas)
       .map(([key, val]) => {
-        const formattedVal = Array.isArray(val) ? val.join(", ") : val;
-        return `<li><strong>${key}:</strong> ${formattedVal}</li>`;
+        const formatted = Array.isArray(val) ? val.join(", ") : val;
+        return `<li><strong>${escapeHtml(key)}:</strong> ${escapeHtml(formatted)}</li>`;
       })
       .join("");
 
-    // 1. Send Internal Email to malcom.builder
     const internalEmailBody = `
-      <h2>Nuevo brief recibido</h2>
-      <p><strong>Nombre:</strong> ${contacto_nombre}</p>
-      <p><strong>Negocio:</strong> ${negocio_nombre}</p>
-      <p><strong>Rubro:</strong> ${rubro}</p>
-      <p><strong>Ubicación:</strong> ${ubicacion}</p>
-      <p><strong>Email:</strong> ${contacto_email}</p>
-      <p><strong>WhatsApp:</strong> ${contacto_whatsapp}</p>
+      <h2>Nuevo brief recibido — Score: ${score}</h2>
+      <p><strong>Motivo de scoring:</strong> ${escapeHtml(reason)}</p>
       <hr />
-      <h3>PROYECTO</h3>
-      <p><strong>Tipo:</strong> ${proyecto_tipo}</p>
-      <ul>
-        ${answersHtml}
-      </ul>
+      <p><strong>Nombre:</strong> ${escapeHtml(payload.contacto_nombre)}</p>
+      <p><strong>Negocio:</strong> ${escapeHtml(payload.negocio_nombre)}</p>
+      ${payload.negocio_actividad ? `<p><strong>Actividad:</strong> ${escapeHtml(payload.negocio_actividad)}</p>` : ""}
+      <p><strong>Rubro:</strong> ${escapeHtml(payload.rubro)}</p>
+      <p><strong>Plaza:</strong> ${escapeHtml(payload.ubicacion)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(payload.contacto_email)}</p>
+      <p><strong>WhatsApp:</strong> ${escapeHtml(payload.contacto_whatsapp)}</p>
       <hr />
-      <h3>TIEMPOS Y PRESUPUESTO</h3>
-      <p><strong>Urgencia:</strong> ${tiempos_urgencia}</p>
-      <p><strong>Presupuesto:</strong> ${tiempos_presupuesto} ${isLowBudget ? "🟡" : ""}</p>
-      <p><strong>Publicidad:</strong> ${tiempos_publicidad || "No especificado"}</p>
+      <h3>Proyecto (${escapeHtml(payload.proyecto_path || "G")})</h3>
+      <p><strong>Tipo:</strong> ${escapeHtml(payload.proyecto_tipo)}</p>
+      <ul>${answersHtml}</ul>
       <hr />
-      <h3>ORIGEN</h3>
-      <p><strong>Cómo llegó:</strong> ${contacto_origen || "No especificado"}</p>
-      ${contacto_notas ? `<p><strong>Notas:</strong> ${contacto_notas}</p>` : ""}
+      <h3>Plazos y Presupuesto</h3>
+      <p><strong>Urgencia:</strong> ${escapeHtml(payload.tiempos_urgencia)}</p>
+      <p><strong>Presupuesto:</strong> ${escapeHtml(payload.tiempos_presupuesto)}</p>
+      <p><strong>Pauta activa:</strong> ${escapeHtml(payload.tiempos_publicidad || "No especificado")}</p>
       <hr />
-      <p style="color: #666; font-size: 12px;">
+      <h3>Origen y Notas</h3>
+      <p><strong>Cómo llegó:</strong> ${escapeHtml(payload.contacto_origen || "No especificado")}</p>
+      ${payload.contacto_notas ? `<p><strong>Notas / URL:</strong> ${escapeHtml(payload.contacto_notas)}</p>` : ""}
+      <hr />
+      <p style="color:#52514B;font-size:12px;">
         Responder en menos de 24 horas hábiles.<br />
-        Usar PROPOSAL.md para armar la propuesta.<br />
-        Cargar CATALOG.md y PRICING.md como contexto.
+        Consultar PRICING.md, LEAD_RESPONSES.md y PROPOSAL.md para responder.
       </p>
     `;
 
-    // 2. Send Client Email
-    const clientEmailBody = `
-      <p>Hola ${contacto_nombre},</p>
-      <p>Recibí tu brief sobre ${projectDesc}.</p>
-      <p>Te respondo con una propuesta personalizada antes del <strong>${deadlineString}</strong> (en menos de 24hs hábiles).</p>
-      <p>Si mientras tanto surge alguna consulta, respondé este email o escribime por WhatsApp.</p>
+    const isEn = payload.locale === "en";
+    const clientSubject = isEn
+      ? "I received your project brief — malcom.builder"
+      : "Recibí tu brief — malcom.builder";
+
+    const clientEmailBody = isEn
+      ? `
+      <p>Hi ${escapeHtml(payload.contacto_nombre)},</p>
+      <p>I received your brief for <strong>${escapeHtml(payload.negocio_nombre)}</strong> (${escapeHtml(payload.proyecto_tipo)}).</p>
+      <p>I will get back to you with a clear scope proposal and fixed pricing within 24 business hours.</p>
+      <p>If you want to share a Figma link or ask anything right away, just reply to this email or message me on WhatsApp.</p>
       <br />
       <p>
-        Malcom<br />
+        malcom<br />
+        <strong>malcom.builder</strong><br />
+        <a href="mailto:contact@malcombuilder.com">contact@malcombuilder.com</a><br />
+        <a href="https://wa.me/543412282853">+54 9 341 228-2853</a>
+      </p>
+    `
+      : `
+      <p>Hola ${escapeHtml(payload.contacto_nombre)},</p>
+      <p>Recibí tu brief para <strong>${escapeHtml(payload.negocio_nombre)}</strong> (${escapeHtml(payload.proyecto_tipo)}).</p>
+      <p>Te respondo antes del <strong>${escapeHtml(deadlineString)}</strong> (en menos de 24 hs hábiles) con opciones de alcance y precio fijo.</p>
+      <p>Si querés adelantarme el enlace de tu web o Figma, respondé este correo o escribime por WhatsApp.</p>
+      <br />
+      <p>
+        malcom<br />
         <strong>malcom.builder</strong><br />
         <a href="mailto:contact@malcombuilder.com">contact@malcombuilder.com</a><br />
         <a href="https://wa.me/543412282853">+54 9 341 228-2853</a>
@@ -191,7 +273,7 @@ export async function POST(request: Request) {
     `;
 
     if (resendApiKey) {
-      // Parallelize independent email sends
+      const resend = new Resend(resendApiKey);
       await Promise.all([
         resend.emails.send({
           from: "brief@malcombuilder.com",
@@ -201,22 +283,24 @@ export async function POST(request: Request) {
         }),
         resend.emails.send({
           from: "contact@malcombuilder.com",
-          to: contacto_email,
-          subject: "Recibí tu brief — malcom.builder",
+          to: payload.contacto_email,
+          subject: clientSubject,
           html: clientEmailBody,
         }),
       ]);
     } else {
-      console.log("--- MOCK EMAIL SEND ---");
-      console.log("To Internal:", "contact@malcombuilder.com", "Subject:", subjectInternal);
-      console.log("To Client:", contacto_email, "Subject: Recibí tu brief — malcom.builder");
+      console.warn("RESEND_API_KEY is not defined. Email dispatch simulated:", {
+        subjectInternal,
+        toClient: payload.contacto_email,
+        score,
+      });
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error handling brief submission:", error);
     return NextResponse.json(
-      { error: error?.message || "Internal server error" },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }

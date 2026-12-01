@@ -1,204 +1,99 @@
-"use client";
-
-import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { FadeIn } from "@/components/ui/FadeIn";
-import { SpotlightHeading } from "@/components/ui/SpotlightHeading";
+import { getAppMessages } from "@/lib/i18n-messages";
+import { Reveal } from "@/components/ui/Reveal";
 
-export function About() {
-  const t = useTranslations("about");
+export function About({ locale }: { locale: string }) {
+  const t = getAppMessages(locale);
+  const isEn = locale === "en";
+
+  const capabilities = isEn
+    ? [
+        "WhatsApp AI 24/7",
+        "Next.js 100/100 Speed",
+        "Cashflow & Expense Bots",
+        ".NET 10 + SQL Systems",
+        "White-Label Figma",
+        "GA4 & Ads Attribution",
+      ]
+    : [
+        "WhatsApp IA 24/7",
+        "Webs Next.js 100/100",
+        "Bots de Caja & Gastos",
+        "Sistemas .NET 10 + SQL",
+        "Marca Blanca Figma",
+        "Medición GA4 y Ads",
+      ];
 
   return (
-    <section id="about" className="section" style={{ borderBottom: "1px solid var(--color-border)", position: "relative" }}>
-      <div className="container" style={{ position: "relative", zIndex: 1 }}>
+    <section
+      id="about"
+      aria-label={t.about.heading}
+      className="mx-auto max-w-[900px] py-20 md:py-24 scroll-mt-20"
+    >
+      <Reveal>
+        <h2 className="numbered-heading">
+          <span>{t.about.heading}</span>
+        </h2>
 
-        {/* TOP: Title — uses .heading class for the same text-shadow glow as other sections */}
-        <FadeIn delay={0.1} direction="up" className="mb-16 md:mb-28">
-          <span className="about-section-label font-mono" style={{ color: "var(--color-fg)" }}>{t("label")}</span>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", alignItems: "flex-start" }}>
-            <SpotlightHeading as="h2" className="heading" style={{ marginBottom: 0, textTransform: "lowercase" }}>
-              {t("headline_part1")}
-            </SpotlightHeading>
-            <SpotlightHeading as="h2" className="heading" style={{ marginBottom: 0, textTransform: "lowercase" }}>
-              {t("headline_part2")}
-            </SpotlightHeading>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-start">
+          <div className="md:col-span-7 space-y-4 text-[15px] sm:text-base text-[var(--muted)] leading-relaxed">
+            {t.about.paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
+
+            <p className="text-[var(--fg)] text-sm pt-1">
+              {isEn
+                ? "Core systems & deliverables I build:"
+                : "Sistemas y soluciones que entrego:"}
+            </p>
+
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 pt-1 list-none m-0 p-0">
+              {capabilities.map((item) => (
+                <li
+                  key={item}
+                  className="relative pl-5 font-mono text-xs sm:text-[13px] text-[var(--subtle)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-0 text-[var(--accent)]"
+                  >
+                    ▸
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-        </FadeIn>
 
-        {/* La tesis — editorial pullquote */}
-        <FadeIn delay={0.15} direction="up">
-          <div style={{ position: "relative", marginBottom: "10rem" }}>
-            {/* Decorative opening mark */}
-            <span
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                top: "-0.6em",
-                left: "-0.15em",
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(3rem, 8vw, 5rem)",
-                fontWeight: 800,
-                lineHeight: 1,
-                color: "var(--color-fg)",
-                opacity: 0.3,
-                pointerEvents: "none",
-                userSelect: "none",
-              }}
-            >
-              "
-            </span>
-            <blockquote
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.3rem, 2.5vw, 1.75rem)",
-                lineHeight: 1.6,
-                color: "var(--color-fg)",
-                fontStyle: "italic",
-                fontWeight: 500,
-                letterSpacing: "-0.01em",
-                position: "relative",
-                zIndex: 1,
-                textShadow: "0 0 30px rgba(var(--spotlight-color), 0.08)",
-              }}
-            >
-              {t("thesis.text")}
-            </blockquote>
-          </div>
-        </FadeIn>
-
-        <div className="about-grid">
-
-          {/* LEFT COLUMN: Photo */}
-          <FadeIn delay={0.2} direction="left" className="about-photo-wrapper">
-
-            {/* Glow halo behind photo */}
-            <div aria-hidden="true" style={{
-              position: "absolute",
-              inset: "-40px",
-              background: "var(--photo-glow-radial)",
-              filter: "blur(28px)",
-              zIndex: 0,
-              pointerEvents: "none",
-              borderRadius: "2rem",
-            }} />
-
-            {/* Photo card */}
-            <div className="about-photo-card" style={{
-              borderRadius: "16px",
-              border: "1px solid var(--photo-border)",
-              overflow: "hidden",
-              position: "relative",
-              boxShadow: "var(--photo-shadow-glow)",
-              zIndex: 1,
-            }}>
-              <Image
-                src="/images/malcom-about.webp"
-                alt="Malcom Foca"
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                style={{ objectFit: "cover", objectPosition: "center top" }}
+          {/* Portrait with Signature Offset Lila Border */}
+          <div className="md:col-span-5 flex justify-center md:justify-end">
+            <div className="group relative w-full max-w-[300px] aspect-square">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded border-2 border-[var(--accent)] translate-x-4 translate-y-4 transition-transform duration-200 group-hover:translate-x-2.5 group-hover:translate-y-2.5"
               />
 
-              {/* Text overlay in the bottom corner */}
-              <div style={{
-                position: "absolute",
-                bottom: "1.25rem",
-                left: "1.25rem",
-                right: "1.25rem",
-                zIndex: 2,
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.2rem",
-                pointerEvents: "none",
-              }}>
-                <span style={{
-                  fontFamily: "var(--font-display), sans-serif",
-                  fontSize: "0.95rem",
-                  fontWeight: 800,
-                  letterSpacing: "0.05em",
-                  color: "#FFFFFF",
-                  textShadow: "0 2px 4px rgba(0,0,0,0.8)",
-                  textTransform: "uppercase",
-                  lineHeight: 1,
-                }}>
-                  MALCOM FOCA
-                </span>
-                <span style={{
-                  fontFamily: "var(--font-mono), monospace",
-                  fontSize: "0.65rem",
-                  fontWeight: 600,
-                  letterSpacing: "0.08em",
-                  color: "rgba(255, 255, 255, 0.75)",
-                  textShadow: "0 1px 3px rgba(0,0,0,0.8)",
-                  textTransform: "uppercase",
-                  lineHeight: 1,
-                }}>
-                  founder & director
-                </span>
+              <div className="relative z-10 w-full h-full rounded overflow-hidden bg-[var(--surface-card)] border border-[var(--border)] transition-transform duration-200 group-hover:-translate-x-1 group-hover:-translate-y-1">
+                <Image
+                  src="/images/malcom-about.webp"
+                  alt="malcom.builder"
+                  fill
+                  sizes="(max-width: 768px) 85vw, 300px"
+                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[var(--bg)]/30 mix-blend-multiply group-hover:bg-transparent transition-colors duration-300"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[var(--accent)]/12 group-hover:bg-transparent transition-colors duration-300"
+                />
               </div>
-              
-              {/* Soft dark gradient fade-in overlay at the bottom to ensure high contrast for the text */}
-              <div style={{
-                position: "absolute",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: "35%",
-                background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%)",
-                zIndex: 1,
-                pointerEvents: "none",
-              }} />
             </div>
-          </FadeIn>
-
-          {/* RIGHT COLUMN: Content */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-
-            {/* Row 1: WHO */}
-            <FadeIn delay={0.3} direction="up" className="about-row !pt-0">
-              <div className="about-row-label" style={{ color: "var(--color-fg)" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                  <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--color-fg)", boxShadow: "0 0 8px rgba(255, 255, 255, 0.5)", display: "inline-block" }} />
-                  {t("who.label")}
-                </span>
-              </div>
-              <div className="about-row-content">
-                <strong>{t("who.name")}</strong>
-                <span>{t("who.role")} · {t("who.location")}</span>
-              </div>
-            </FadeIn>
-
-            {/* Row 2: WHAT HE DOES */}
-            <FadeIn delay={0.4} direction="up" className="about-row">
-              <div className="about-row-label" style={{ color: "var(--color-fg)" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                  <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--color-fg)", boxShadow: "0 0 8px rgba(255, 255, 255, 0.5)", display: "inline-block" }} />
-                  {t("does.label")}
-                </span>
-              </div>
-              <div className="about-row-content">
-                <strong>{t("does.bold")}</strong>
-                <span>{t("does.line1")}</span>
-              </div>
-            </FadeIn>
-
-            {/* Row 3: HOW */}
-            <FadeIn delay={0.5} direction="up" className="about-row !pb-0 !border-b-0">
-              <div className="about-row-label" style={{ color: "var(--color-fg)" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                  <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--color-fg)", boxShadow: "0 0 8px rgba(255, 255, 255, 0.5)", display: "inline-block" }} />
-                  {t("how.label")}
-                </span>
-              </div>
-              <div className="about-row-content">
-                <strong>{t("how.bold")}</strong>
-                <span>{t("how.line1")}</span>
-                <span>{t("how.line2")}</span>
-              </div>
-            </FadeIn>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

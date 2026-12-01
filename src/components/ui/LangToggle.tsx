@@ -3,14 +3,13 @@
 import { useLocale } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/routing";
 import { useTransition } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { trackLanguageToggle } from "@/lib/analytics";
 
 export function LangToggle() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const [, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition();
 
   const other = locale === "es" ? "en" : "es";
 
@@ -23,42 +22,19 @@ export function LangToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggle}
+      disabled={isPending}
       aria-label={locale === "es" ? "Switch to English" : "Cambiar a Español"}
-      style={{
-        fontFamily: "var(--font-display)",
-        fontWeight: 700,
-        fontSize: "0.75rem",
-        letterSpacing: "0.05em",
-        width: "2rem",
-        height: "2rem",
-        position: "relative",
-        overflow: "hidden",
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "none",
-        border: "none",
-        cursor: "pointer",
-        color: "var(--color-muted)",
-        transition: "color 0.2s ease",
-        padding: 0,
-      }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--color-fg)")}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--color-muted)")}
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-[var(--border)] bg-transparent hover:border-[var(--accent-border)] text-xs font-mono font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={locale}
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -15, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          style={{ position: "absolute" }}
-        >
-          {locale.toUpperCase()}
-        </motion.span>
-      </AnimatePresence>
+      <span className={locale === "es" ? "text-[var(--fg)] font-semibold" : "text-[var(--subtle)]"}>
+        ES
+      </span>
+      <span className="text-[var(--border-strong)]" aria-hidden="true">/</span>
+      <span className={locale === "en" ? "text-[var(--fg)] font-semibold" : "text-[var(--subtle)]"}>
+        EN
+      </span>
     </button>
   );
 }

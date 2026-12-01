@@ -1,431 +1,225 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   ArrowLeft,
   Send,
-  CheckCircle,
-  Calendar,
-  DollarSign,
-  MessageSquare,
+  CheckCircle2,
   AlertCircle,
+  Bot,
   Globe,
-  ShoppingBag,
-  LayoutDashboard,
-  Cpu,
   Server,
-  Sparkles,
+  Briefcase,
   HelpCircle,
-  Sparkle
+  MessageSquare,
 } from "lucide-react";
-import dict from "@/lib/brief-form-strings";
-import { SpotlightHeading } from "@/components/ui/SpotlightHeading";
+import { Link } from "@/i18n/routing";
+import dict, { type PathId } from "@/lib/brief-form-strings";
+import { socialLinks } from "@/lib/constants";
 import { trackBriefStep, trackBriefSubmit } from "@/lib/analytics";
 
-const btnBackClass = "px-6 py-3 bg-transparent border border-[var(--color-border)] hover:border-[var(--color-fg)]/60 hover:text-[var(--color-fg)] rounded-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(255, 255, 255,0.15)] active:scale-[0.98] active:shadow-[inset_0_2px_8px_rgba(255, 255, 255,0.25)] flex items-center gap-2 text-sm font-semibold cursor-pointer text-[var(--color-muted)] font-body btn-glow-trigger";
-const btnNextClass = "px-8 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-bg)] font-bold rounded-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255, 255, 255,0.25)] active:scale-[0.98] active:shadow-[inset_0_2px_8px_rgba(255, 255, 255,0.25)] flex items-center gap-2 text-sm cursor-pointer shadow-[var(--btn-shadow)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none font-body btn-glow-trigger";
-const optSelectedClass = "p-4 text-left rounded-xl border text-sm transition-all duration-200 active:scale-[0.98] active:shadow-[inset_0_2px_8px_rgba(255, 255, 255,0.25)] cursor-pointer bg-[var(--color-accent)]/10 border-[var(--color-accent)] text-[var(--color-fg)] font-medium shadow-[0_0_15px_rgba(var(--spotlight-color),0.08)] font-body";
-const optUnselectedClass = "p-4 text-left rounded-xl border text-sm transition-all duration-200 active:scale-[0.98] active:shadow-[inset_0_2px_8px_rgba(255, 255, 255,0.25)] cursor-pointer bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-fg)]/30 text-[var(--color-muted)] hover:text-[var(--color-fg)] font-body";
-const inputClass = "w-full p-4 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-fg)] focus:shadow-[0_0_15px_rgba(var(--spotlight-color),0.08)] outline-none transition-all duration-200 text-base text-[var(--color-fg)] placeholder-[var(--color-fg)]/35 font-body";
-
-
-// Project type paths
-type PathType = "A" | "B" | "C" | "D" | "E" | "F" | "G";
-
 interface FormState {
-  negocio_actividad: string;
-  negocio_rubro: string;
-  negocio_ubicacion: string;
-  proyecto_tipo: string;
-
-  a1_situacion: string;
-  a2_objetivos: string[];
-  a3_panel: string;
-  a4_identidad: string;
-
-  b1_venta: string;
-  b2_cantidad: string;
-  b3_inventario: string;
-  b4_pagos: string[];
-
-  c1_gestionar: string[];
-  c2_inicio: string;
-  c3_usuarios: string;
-
-  d1_automatizar: string[];
-  d2_sistema_actual: string;
-  d3_whatsapp_business: string;
-
-  e1_proposito: string;
-  e2_documentacion: string;
-  e3_stack: string;
-
-  f1_etapa: string;
-  f2_problema: string;
-  f3_financiamiento: string;
-
-  g1_problema: string;
-
+  proyecto_path: PathId | "";
+  proyecto_tipo_label: string;
+  detalle_objetivo: string;
+  ubicacion_id: string;
+  ubicacion_label: string;
   tiempos_urgencia: string;
-  tiempos_presupuesto: string;
-  tiempos_publicidad: string;
-
+  tiempos_presupuesto_id: string;
+  tiempos_presupuesto_label: string;
+  negocio_nombre: string;
   contacto_nombre: string;
-  contacto_email: string;
   contacto_whatsapp: string;
-  contacto_origen: string;
+  contacto_email: string;
   contacto_notas: string;
-  
+  consent: boolean;
   honeypot: string;
 }
 
-const initialFormState: FormState = {
-  negocio_actividad: "",
-  negocio_rubro: "",
-  negocio_ubicacion: "",
-  proyecto_tipo: "",
-
-  a1_situacion: "",
-  a2_objetivos: [],
-  a3_panel: "",
-  a4_identidad: "",
-
-  b1_venta: "",
-  b2_cantidad: "",
-  b3_inventario: "",
-  b4_pagos: [],
-
-  c1_gestionar: [],
-  c2_inicio: "",
-  c3_usuarios: "",
-
-  d1_automatizar: [],
-  d2_sistema_actual: "",
-  d3_whatsapp_business: "",
-
-  e1_proposito: "",
-  e2_documentacion: "",
-  e3_stack: "",
-
-  f1_etapa: "",
-  f2_problema: "",
-  f3_financiamiento: "",
-
-  g1_problema: "",
-
+const initialState: FormState = {
+  proyecto_path: "",
+  proyecto_tipo_label: "",
+  detalle_objetivo: "",
+  ubicacion_id: "",
+  ubicacion_label: "",
   tiempos_urgencia: "",
-  tiempos_presupuesto: "",
-  tiempos_publicidad: "",
-
+  tiempos_presupuesto_id: "",
+  tiempos_presupuesto_label: "",
+  negocio_nombre: "",
   contacto_nombre: "",
-  contacto_email: "",
   contacto_whatsapp: "",
-  contacto_origen: "",
+  contacto_email: "",
   contacto_notas: "",
+  consent: false,
   honeypot: "",
 };
 
-// Translation dictionary imported from @/lib/brief-form-strings
-
 const EMAIL_REGEX = /\S+@\S+\.\S+/;
+const TOTAL_STEPS = 3;
 
-const slideVariants = {
-  enter: (dir: number) => ({
-    x: dir > 0 ? 100 : -100,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    transition: {
-      x: { type: "spring", stiffness: 350, damping: 30 },
-      opacity: { duration: 0.2 },
-    },
-  },
-  exit: (dir: number) => ({
-    x: dir > 0 ? -100 : 100,
-    opacity: 0,
-    transition: {
-      x: { type: "spring", stiffness: 350, damping: 30 },
-      opacity: { duration: 0.15 },
-    },
-  }),
+const pathIcons: Record<PathId, typeof Bot> = {
+  A: Bot,
+  B: Globe,
+  C: Server,
+  D: Briefcase,
+  E: HelpCircle,
 };
 
-const buildOptionIcons = [
-  Globe,
-  ShoppingBag,
-  LayoutDashboard,
-  Cpu,
-  Server,
-  Sparkles,
-  HelpCircle
-];
+const optionBase =
+  "w-full p-3.5 text-left rounded-lg border text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
+const optionSelected = `${optionBase} bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--fg)] font-semibold`;
+const optionDefault = `${optionBase} bg-[var(--bg-deep)] border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--fg)]`;
+const inputClass =
+  "w-full px-3.5 py-2.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-lg text-sm text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--accent-border)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors";
 
 export function BriefForm() {
-  const locale = useLocale();
-  const t = dict[locale === "en" ? "en" : "es"];
+  const locale = useLocale() === "en" ? "en" : "es";
+  const t = dict[locale];
+  const searchParams = useSearchParams();
 
-  const [step, setStep] = useState<number>(0);
-  const [direction, setDirection] = useState<number>(1);
-  const [formData, setFormData] = useState<FormState>(initialFormState);
+  const [step, setStep] = useState<number>(1);
+  const [formData, setFormData] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (topRef.current && step > 0) {
-      topRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [step]);
+    const perfil = searchParams.get("perfil");
+    if (!perfil) return;
+
+    const map: Record<string, PathId> = {
+      automatizacion: "A",
+      web: "B",
+      clinica: "B",
+      sistema: "C",
+      agencia: "D",
+    };
+    const mappedId = map[perfil];
+    if (!mappedId) return;
+
+    const opt = t.step1.options.find((o) => o.id === mappedId);
+    if (!opt) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      proyecto_path: prev.proyecto_path || mappedId,
+      proyecto_tipo_label: prev.proyecto_tipo_label || opt.label,
+    }));
+  }, [searchParams, t]);
 
   useEffect(() => {
-    if (step > 0 && step <= TOTAL_STEPS) {
+    if (step >= 1 && step <= TOTAL_STEPS) {
       trackBriefStep(step, `Step ${step}`);
     }
   }, [step]);
 
-  const getPath = useMemo((): PathType => {
-    switch (formData.proyecto_tipo) {
-      case "Presencia digital (web, landing page)":
-        return "A";
-      case "Tienda online (e-commerce)":
-        return "B";
-      case "Sistema con panel de gestión (admin, dashboard)":
-        return "C";
-      case "Automatización o agente de IA":
-        return "D";
-      case "API o backend para mi aplicación":
-        return "E";
-      case "MVP de producto digital":
-        return "F";
-      default:
-        return "G";
-    }
-  }, [formData.proyecto_tipo]);
-
-  const TOTAL_STEPS = 5;
-
-  const getProgressPercent = () => {
-    return Math.min(100, Math.round((step / TOTAL_STEPS) * 100));
+  const clearError = (key: string) => {
+    setErrors((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
 
-  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleText = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
+    clearError(name);
   };
 
-  const handleSelectSingle = (name: keyof FormState, value: string) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
-  };
+  const isEuro = formData.ubicacion_id === "es_eu";
+  const isAgency = formData.proyecto_path === "D";
 
-  const handleSelectMultiple = (name: keyof FormState, value: string, maxSelection?: number) => {
-    const currentValues = (formData[name] as string[]) || [];
-    let newValues: string[];
+  const budgetList = isAgency
+    ? isEuro
+      ? t.step2.budgets.agencyEur
+      : t.step2.budgets.agencyUsd
+    : isEuro
+    ? t.step2.budgets.directEur
+    : t.step2.budgets.directUsd;
 
-    if (currentValues.includes(value)) {
-      newValues = currentValues.filter((v) => v !== value);
-    } else {
-      if (maxSelection && currentValues.length >= maxSelection) {
-        newValues = [...currentValues.slice(1), value];
-      } else {
-        newValues = [...currentValues, value];
-      }
-    }
-
-    setFormData((prev) => ({ ...prev, [name]: newValues }));
-    if (errors[name]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
-  };
-
-  const validateStep = (): boolean => {
-    const newErrors: Record<string, string> = {};
+  const validate = (): boolean => {
+    const next: Record<string, string> = {};
 
     if (step === 1) {
-      if (!formData.negocio_actividad.trim()) {
-        newErrors.negocio_actividad = t.steps.required;
-      } else if (formData.negocio_actividad.length > 200) {
-        newErrors.negocio_actividad = t.steps.limitChars.replace("{limit}", "200");
-      }
-      if (!formData.negocio_rubro) {
-        newErrors.negocio_rubro = t.steps.chooseOption;
-      }
-      if (!formData.negocio_ubicacion) {
-        newErrors.negocio_ubicacion = t.steps.chooseOption;
+      if (!formData.proyecto_path) next.proyecto_path = t.header.chooseOption;
+      if (formData.proyecto_path === "E" && !formData.detalle_objetivo.trim()) {
+        next.detalle_objetivo = t.header.required;
       }
     }
 
     if (step === 2) {
-      if (!formData.proyecto_tipo) {
-        newErrors.proyecto_tipo = t.steps.chooseOption;
+      if (!formData.ubicacion_id) next.ubicacion_id = t.header.chooseOption;
+      if (!formData.tiempos_urgencia) next.tiempos_urgencia = t.header.chooseOption;
+      if (!formData.tiempos_presupuesto_id) {
+        next.tiempos_presupuesto_id = t.header.chooseOption;
       }
     }
 
     if (step === 3) {
-      const path = getPath;
-      if (path === "A") {
-        if (!formData.a1_situacion) newErrors.a1_situacion = t.steps.chooseOption;
-        if (formData.a2_objetivos.length === 0) newErrors.a2_objetivos = t.steps.objectiveAtLeastOne;
-        if (!formData.a3_panel) newErrors.a3_panel = t.steps.chooseOption;
-        if (!formData.a4_identidad) newErrors.a4_identidad = t.steps.chooseOption;
-      } else if (path === "B") {
-        if (!formData.b1_venta) newErrors.b1_venta = t.steps.chooseOption;
-        if (!formData.b2_cantidad) newErrors.b2_cantidad = t.steps.chooseOption;
-        if (!formData.b3_inventario) newErrors.b3_inventario = t.steps.chooseOption;
-        if (formData.b4_pagos.length === 0) newErrors.b4_pagos = t.steps.paymentAtLeastOne;
-      } else if (path === "C") {
-        if (formData.c1_gestionar.length === 0) newErrors.c1_gestionar = t.steps.manageAtLeastOne;
-        if (!formData.c2_inicio) newErrors.c2_inicio = t.steps.chooseOption;
-        if (!formData.c3_usuarios) newErrors.c3_usuarios = t.steps.chooseOption;
-      } else if (path === "D") {
-        if (formData.d1_automatizar.length === 0) newErrors.d1_automatizar = t.steps.automateAtLeastOne;
-        if (!formData.d2_sistema_actual) newErrors.d2_sistema_actual = t.steps.chooseOption;
-        if (!formData.d3_whatsapp_business) newErrors.d3_whatsapp_business = t.steps.chooseOption;
-      } else if (path === "E") {
-        if (!formData.e1_proposito) newErrors.e1_proposito = t.steps.chooseOption;
-        if (!formData.e2_documentacion) newErrors.e2_documentacion = t.steps.chooseOption;
-      } else if (path === "F") {
-        if (!formData.f1_etapa) newErrors.f1_etapa = t.steps.chooseOption;
-        if (!formData.f2_problema.trim()) {
-          newErrors.f2_problema = t.steps.required;
-        } else if (formData.f2_problema.length > 300) {
-          newErrors.f2_problema = t.steps.limitChars.replace("{limit}", "300");
-        }
-        if (!formData.f3_financiamiento) newErrors.f3_financiamiento = t.steps.chooseOption;
-      } else if (path === "G") {
-        if (!formData.g1_problema.trim()) {
-          newErrors.g1_problema = t.steps.required;
-        } else if (formData.g1_problema.length > 500) {
-          newErrors.g1_problema = t.steps.limitChars.replace("{limit}", "500");
-        }
-      }
-    }
-
-    if (step === 4) {
-      if (!formData.tiempos_urgencia) newErrors.tiempos_urgencia = t.steps.chooseOption;
-      if (!formData.tiempos_presupuesto) newErrors.tiempos_presupuesto = t.steps.chooseOption;
-    }
-
-    if (step === 5) {
-      if (!formData.contacto_nombre.trim()) newErrors.contacto_nombre = t.steps.required;
+      if (!formData.negocio_nombre.trim()) next.negocio_nombre = t.header.required;
+      if (!formData.contacto_nombre.trim()) next.contacto_nombre = t.header.required;
+      if (!formData.contacto_whatsapp.trim()) next.contacto_whatsapp = t.header.required;
       if (!formData.contacto_email.trim()) {
-        newErrors.contacto_email = t.steps.required;
+        next.contacto_email = t.header.required;
       } else if (!EMAIL_REGEX.test(formData.contacto_email)) {
-        newErrors.contacto_email = t.steps.emailInvalid;
+        next.contacto_email = t.header.emailInvalid;
       }
-      if (!formData.contacto_whatsapp.trim()) newErrors.contacto_whatsapp = t.steps.required;
+      if (!formData.consent) next.consent = t.header.consentRequired;
     }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
-  const handleNext = () => {
-    if (validateStep()) {
-      setDirection(1);
-      setStep((prev) => prev + 1);
-    }
+  const goNext = () => {
+    if (!validate()) return;
+    setStep((prev) => prev + 1);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleBack = () => {
-    setDirection(-1);
-    setStep((prev) => prev - 1);
+  const goBack = () => {
+    setStep((prev) => Math.max(1, prev - 1));
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateStep()) return;
+    if (!validate()) return;
 
     setIsSubmitting(true);
-
-    const path = getPath;
-    let proyecto_respuestas: Record<string, any> = {};
-
-    if (path === "A") {
-      proyecto_respuestas = {
-        "Situación digital actual": formData.a1_situacion,
-        "Objetivos de presencia digital": formData.a2_objetivos,
-        "Necesita panel propio": formData.a3_panel,
-        "Identidad visual definida": formData.a4_identidad,
-      };
-    } else if (path === "B") {
-      proyecto_respuestas = {
-        "Qué va a vender": formData.b1_venta,
-        "Cantidad aproximada": formData.b2_cantidad,
-        "Gestión de inventario": formData.b3_inventario,
-        "Medios de pago": formData.b4_pagos,
-      };
-    } else if (path === "C") {
-      proyecto_respuestas = {
-        "Qué necesita gestionar": formData.c1_gestionar,
-        "Web actual": formData.c2_inicio,
-        "Cantidad de usuarios": formData.c3_usuarios,
-      };
-    } else if (path === "D") {
-      proyecto_respuestas = {
-        "Proceso a automatizar": formData.d1_automatizar,
-        "Sistema digital actual": formData.d2_sistema_actual,
-        "WhatsApp Business": formData.d3_whatsapp_business,
-      };
-    } else if (path === "E") {
-      proyecto_respuestas = {
-        "Propósito de API/Backend": formData.e1_proposito,
-        "Documentación definida": formData.e2_documentacion,
-        "Stack tecnológico": formData.e3_stack,
-      };
-    } else if (path === "F") {
-      proyecto_respuestas = {
-        "Etapa del MVP": formData.f1_etapa,
-        "Problema central": formData.f2_problema,
-        "Financiamiento": formData.f3_financiamiento,
-      };
-    } else {
-      proyecto_respuestas = {
-        "Problema a resolver": formData.g1_problema,
-      };
-    }
+    clearError("submit");
 
     try {
       const response = await fetch("/api/brief", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          negocio_nombre: formData.negocio_actividad,
-          rubro: formData.negocio_rubro,
-          ubicacion: formData.negocio_ubicacion,
-          proyecto_tipo: formData.proyecto_tipo,
-          proyecto_respuestas,
+          locale,
+          negocio_nombre: formData.negocio_nombre,
+          negocio_actividad: formData.detalle_objetivo,
+          ubicacion_id: formData.ubicacion_id,
+          ubicacion: formData.ubicacion_label,
+          proyecto_path: formData.proyecto_path,
+          proyecto_tipo: formData.proyecto_tipo_label,
+          proyecto_respuestas: formData.detalle_objetivo
+            ? { Objetivo: formData.detalle_objetivo }
+            : {},
           tiempos_urgencia: formData.tiempos_urgencia,
-          tiempos_presupuesto: formData.tiempos_presupuesto,
-          tiempos_publicidad: formData.tiempos_publicidad,
+          tiempos_presupuesto_id: formData.tiempos_presupuesto_id,
+          tiempos_presupuesto: formData.tiempos_presupuesto_label,
           contacto_nombre: formData.contacto_nombre,
           contacto_email: formData.contacto_email,
           contacto_whatsapp: formData.contacto_whatsapp,
-          contacto_origen: formData.contacto_origen,
           contacto_notas: formData.contacto_notas,
+          consent: formData.consent,
           honeypot: formData.honeypot,
         }),
       });
@@ -433,1088 +227,501 @@ export function BriefForm() {
       if (response.ok) {
         trackBriefSubmit("success");
         setIsSuccess(true);
-        setStep(6);
       } else {
         trackBriefSubmit("error");
-        const errData = await response.json();
-        setErrors({ submit: errData.error || "Ocurrió un error al enviar. Intentá de nuevo." });
+        const errData = (await response.json()) as { error?: string };
+        setErrors({
+          submit:
+            errData.error ||
+            (locale === "en"
+              ? "Could not send your request. Please try again."
+              : "No se pudo enviar la consulta. Intentá nuevamente."),
+        });
       }
-    } catch (err) {
+    } catch {
       trackBriefSubmit("error");
-      setErrors({ submit: "Error de red. Verificá tu conexión." });
+      setErrors({
+        submit:
+          locale === "en"
+            ? "Connection error. Please try again."
+            : "Error de conexión. Intentá nuevamente.",
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div ref={topRef} className="w-full max-w-2xl mx-auto px-4 py-6 text-[var(--color-fg)]">
-      {/* Progress Bar */}
-      {step > 0 && step < 6 && (
-        <div className="mb-6 sm:mb-10 space-y-3 sm:space-y-4">
-          <div className="flex justify-between items-center text-xs font-mono text-[var(--color-muted)]">
-            <span className="text-[var(--color-fg)] font-semibold">{t.steps.step} {step} {t.steps.de} {TOTAL_STEPS}</span>
-            <span className="text-[var(--color-fg)]">{getProgressPercent()}% {t.steps.completado}</span>
+  const waHref = formData.proyecto_tipo_label
+    ? `${socialLinks.whatsapp}?text=${encodeURIComponent(
+        locale === "en"
+          ? `Hi malcom, I'd like to get a quote for: ${formData.proyecto_tipo_label}`
+          : `Hola malcom, quiero consultar presupuesto por: ${formData.proyecto_tipo_label}`
+      )}`
+    : socialLinks.whatsapp;
+
+  if (isSuccess) {
+    return (
+      <div
+        ref={topRef}
+        className="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-7 sm:p-9 space-y-6"
+      >
+        <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+        </div>
+
+        <div className="space-y-2">
+          <h1 className="heading">{t.header.successTitle}</h1>
+          <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+            {t.header.successDesc}{" "}
+            <strong className="text-[var(--fg)]">{formData.negocio_nombre}</strong>.
+          </p>
+        </div>
+
+        <div className="pt-5 border-t border-[var(--border)] space-y-3">
+          <p className="spec-label">{t.header.successFastTrack}</p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-accent text-xs"
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden="true" />
+              <span>{t.header.directWhatsapp}</span>
+            </a>
+            <a
+              href={`mailto:${socialLinks.email}`}
+              className="btn-ghost font-mono text-xs"
+            >
+              {socialLinks.email}
+            </a>
           </div>
-          <div className="w-full h-1.5 bg-[var(--color-border)] rounded-full overflow-hidden relative">
-            <motion.div
-              className="h-full bg-[var(--color-fg)] shadow-[0_0_12px_rgba(255, 255, 255,0.6)]"
-              initial={{ width: 0 }}
-              animate={{ width: `${getProgressPercent()}%` }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
+        </div>
+      </div>
+    );
+  }
+
+  const progress = Math.round((step / TOTAL_STEPS) * 100);
+
+  return (
+    <div ref={topRef} className="space-y-6">
+      {/* Compact Header + Direct WhatsApp Escape */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <span className="font-mono text-xs text-[var(--accent)] block">
+            {t.header.eyebrow}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--fg)]">
+            {t.header.title}
+          </h1>
+        </div>
+
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)] no-underline transition-colors shrink-0"
+        >
+          <MessageSquare className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+          <span>{t.header.directWhatsapp}</span>
+        </a>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between font-mono text-xs text-[var(--subtle)]">
+          <span>
+            {t.header.step} {step} {t.header.of} {TOTAL_STEPS}
+          </span>
+          <span>{progress}%</span>
+        </div>
+        <div className="h-1 w-full bg-[var(--surface)] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[var(--accent)] transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      {/* STEP 1 */}
+      {step === 1 && (
+        <div className="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-7 space-y-6">
+          <h2 className="text-lg font-semibold text-[var(--fg)]">{t.step1.title}</h2>
+
+          <div className="grid grid-cols-1 gap-2.5">
+            {t.step1.options.map((opt) => {
+              const Icon = pathIcons[opt.id];
+              const isSelected = formData.proyecto_path === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      proyecto_path: opt.id,
+                      proyecto_tipo_label: opt.label,
+                      tiempos_presupuesto_id: "",
+                      tiempos_presupuesto_label: "",
+                    }));
+                    clearError("proyecto_path");
+                  }}
+                  className={`p-3.5 text-left rounded-lg border flex items-start gap-3.5 transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
+                      : "bg-[var(--bg-deep)] border-[var(--border)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <span
+                    className={`p-2 rounded-md shrink-0 mt-0.5 ${
+                      isSelected
+                        ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                        : "bg-[var(--surface-solid)] text-[var(--muted)]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="space-y-0.5">
+                    <span className="block text-sm font-semibold text-[var(--fg)]">
+                      {opt.label}
+                    </span>
+                    <span className="block text-xs text-[var(--muted)] leading-relaxed">
+                      {opt.desc}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+            {errors.proyecto_path && (
+              <p className="text-xs text-[var(--accent)] font-medium">
+                {errors.proyecto_path}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="detalle_objetivo" className="block text-xs font-medium text-[var(--fg)]">
+              {formData.proyecto_path === "E" ? t.step1.qGoalRequired : t.step1.qGoal}
+            </label>
+            <input
+              id="detalle_objetivo"
+              type="text"
+              name="detalle_objetivo"
+              maxLength={280}
+              value={formData.detalle_objetivo}
+              onChange={handleText}
+              placeholder={t.step1.placeholderGoal}
+              aria-describedby={errors.detalle_objetivo ? "err-goal" : undefined}
+              className={inputClass}
             />
+            {errors.detalle_objetivo && (
+              <p id="err-goal" className="text-xs text-[var(--accent)]">
+                {errors.detalle_objetivo}
+              </p>
+            )}
+          </div>
+
+          <div className="flex justify-end pt-3 border-t border-[var(--border)]">
+            <button type="button" onClick={goNext} className="btn-accent text-xs py-2.5 px-5">
+              <span>{t.header.next}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       )}
 
-      <AnimatePresence mode="wait" custom={direction}>
-        {/* STEP 0: Welcome / Header */}
-        {step === 0 && (
-          <motion.div
-            key="step0"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="text-center space-y-8 flex flex-col justify-center min-h-[75vh]"
-          >
-            <div className="space-y-4 relative">
-              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[var(--color-fg)] border border-[var(--color-border)] rounded-full bg-[var(--color-surface)] mx-auto">
-                <Sparkle className="w-3.5 h-3.5 animate-pulse text-[var(--color-fg)]" />
-                {t.steps.time}
-              </div>
-              <div className="flex justify-center">
-                <h1 className="heading text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight text-center" style={{ textShadow: "none" }}>
-                  {locale === "en" ? "Tell me about your project" : "Contame sobre tu proyecto"}
-                </h1>
-              </div>
-              <p className="text-sm sm:text-base md:text-lg text-[var(--color-muted)] max-w-lg mx-auto leading-relaxed">
-                {locale === "en" 
-                  ? "Complete this form and I'll get back to you with a proposal in less than 24 hours. No commitments."
-                  : "Completá este formulario y te respondo con una propuesta en menos de 24 horas. Sin compromisos."}
-              </p>
-            </div>
+      {/* STEP 2 */}
+      {step === 2 && (
+        <div className="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-7 space-y-6">
+          <h2 className="text-lg font-semibold text-[var(--fg)]">{t.step2.title}</h2>
 
-             <div className="pt-10 flex justify-center relative">
-               <button
-                 onClick={() => {
-                   trackBriefStep(0, "Start Form");
-                   setDirection(1);
-                   setStep(1);
-                 }}
-                 style={{ background: "transparent", border: "none", outline: "none", cursor: "pointer" }}
-                 className="select-none flex justify-center z-10"
-              >
-                <motion.span
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 22 }}
-                  className="inline-flex items-center justify-center px-10 py-5 bg-white text-black font-bold text-lg sm:text-xl rounded-lg cursor-pointer hover:shadow-[0_0_30px_rgba(255, 255, 255,0.25)] active:shadow-[inset_0_2px_8px_rgba(255, 255, 255,0.25)] select-none transition-shadow duration-300 btn-glow-trigger"
-                >
-                  {t.steps.comenzar}
-                </motion.span>
-              </button>
-            </div>
-
-            <p className="text-xs text-[var(--color-muted)] pt-8">
-              {t.steps.confidential}
-            </p>
-          </motion.div>
-        )}
-
-        {/* STEP 1: Tu Negocio */}
-        {step === 1 && (
-          <motion.div
-            key="step1"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="space-y-8"
-          >
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-[var(--color-muted)] uppercase tracking-wider">{t.steps.step} 1 / 5</span>
-              <SpotlightHeading as="h2" className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-[var(--color-fg)] tracking-tight">
-                {t.step1.title}
-              </SpotlightHeading>
-            </div>
-
-            <div className="space-y-6">
-              {/* Q1.1 */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step1.qActivity}</label>
-                <textarea
-                  name="negocio_actividad"
-                  value={formData.negocio_actividad}
-                  onChange={handleTextChange}
-                  placeholder={t.step1.placeholderActivity}
-                  maxLength={200}
-                  className={inputClass}
-                />
-                <div className="flex justify-between items-center text-xs">
-                  <span>
-                    {errors.negocio_actividad ? (
-                      <span className="text-red-400 font-medium">{errors.negocio_actividad}</span>
-                    ) : (
-                      <span className="text-[var(--color-muted)]">{t.step1.descActivity}</span>
-                    )}
-                  </span>
-                  <span className={formData.negocio_actividad.length >= 180 ? "text-red-400 font-semibold" : "text-[var(--color-muted)]"}>
-                    {formData.negocio_actividad.length}/200
-                  </span>
-                </div>
-              </div>
-
-              {/* Q1.2 */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step1.qRubro}</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {t.step1.rubros.map((rubro) => (
-                    <button
-                      key={rubro}
-                      type="button"
-                      onClick={() => handleSelectSingle("negocio_rubro", rubro)}
-                      className={formData.negocio_rubro === rubro ? optSelectedClass : optUnselectedClass}
-                    >
-                      {rubro}
-                    </button>
-                  ))}
-                </div>
-                {errors.negocio_rubro && <p className="text-xs text-red-400 font-medium">{errors.negocio_rubro}</p>}
-              </div>
-
-              {/* Q1.3: Dónde operás */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step1.qUbicacion}</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {t.step1.ubicaciones.map((loc, idx) => {
-                    // Match selection regardless of language by using Spanish reference for state consistency
-                    const valueRef = dict.es.step1.ubicaciones[idx];
-                    return (
-                      <button
-                        key={loc}
-                        type="button"
-                        onClick={() => handleSelectSingle("negocio_ubicacion", valueRef)}
-                        className={`${formData.negocio_ubicacion === valueRef ? optSelectedClass : optUnselectedClass} ${idx === 4 ? "sm:col-span-2" : ""}`}
-                      >
-                        {loc}
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.negocio_ubicacion && <p className="text-xs text-red-400 font-medium">{errors.negocio_ubicacion}</p>}
-              </div>
-            </div>
-
-            {/* Navigation */}
-            <div className="flex justify-between pt-6 border-t border-[var(--color-border)]">
-              <button
-                onClick={handleBack}
-                className={btnBackClass}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {t.steps.atras}
-              </button>
-              <button
-                onClick={handleNext}
-                className={btnNextClass}
-              >
-                {t.steps.siguiente}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 2: Tu Proyecto */}
-        {step === 2 && (
-          <motion.div
-            key="step2"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="space-y-8"
-          >
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-[var(--color-muted)] uppercase tracking-wider">{t.steps.step} 2 / 5</span>
-              <SpotlightHeading as="h2" className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-[var(--color-fg)] tracking-tight">
-                {t.step2.title}
-              </SpotlightHeading>
-            </div>
-
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step2.qBuild}</label>
-                <p className="text-xs text-[var(--color-muted)]">{t.step2.descBuild}</p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {t.step2.options.map((opt, idx) => {
-                    const IconComponent = buildOptionIcons[idx] || HelpCircle;
-                    const valueRef = dict.es.step2.options[idx].label;
-                    const isSelected = formData.proyecto_tipo === valueRef;
-                    return (
-                      <button
-                        key={opt.label}
-                        type="button"
-                        onClick={() => handleSelectSingle("proyecto_tipo", valueRef)}
-                        className={`p-4 sm:p-5 text-left rounded-xl border transition-all duration-300 active:scale-[0.98] flex items-start gap-3 sm:gap-4 cursor-pointer relative overflow-hidden group ${
-                          idx === 6 ? "md:col-span-2" : ""
-                        } ${
-                          isSelected
-                            ? "bg-[var(--color-accent)]/10 border-[var(--color-accent)] text-[var(--color-fg)] shadow-[0_0_20px_rgba(var(--spotlight-color),0.08)]"
-                            : "bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-fg)]/30 text-[var(--color-muted)] hover:text-[var(--color-fg)]"
-                        }`}
-                      >
-                        <div
-                          className={`p-2 sm:p-2.5 rounded-lg shrink-0 transition-colors ${
-                            isSelected
-                              ? "bg-[var(--color-accent)] text-[var(--color-bg)]"
-                              : "bg-[var(--color-fg)]/[0.04] border border-[var(--color-border)] text-[var(--color-muted)] group-hover:text-[var(--color-fg)] group-hover:border-[var(--color-fg)]/20"
-                          }`}
-                        >
-                          <IconComponent className="w-5 h-5" />
-                        </div>
-                        <div className="space-y-1">
-                          <h3 className="text-sm font-bold transition-colors text-[var(--color-fg)]">
-                            {opt.label}
-                          </h3>
-                          <p className="text-xs text-[var(--color-muted)] leading-relaxed">{opt.desc}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.proyecto_tipo && <p className="text-xs text-red-400 font-medium">{errors.proyecto_tipo}</p>}
-              </div>
-            </div>
-
-            {/* Navigation */}
-            <div className="flex justify-between pt-6 border-t border-[var(--color-border)]">
-              <button
-                onClick={handleBack}
-                className={btnBackClass}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {t.steps.atras}
-              </button>
-              <button
-                onClick={handleNext}
-                className={btnNextClass}
-              >
-                {t.steps.siguiente}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 3: Camino Condicional */}
-        {step === 3 && (
-          <motion.div
-            key="step3"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="space-y-8"
-          >
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-[var(--color-muted)] uppercase tracking-wider">{t.steps.step} 3 / 5</span>
-              <SpotlightHeading as="h2" className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-[var(--color-fg)] tracking-tight">
-                {t.step3.title}
-              </SpotlightHeading>
-            </div>
-
-            {/* CAMINO A: Presencia digital */}
-            {getPath === "A" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoA.q1}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {t.caminoA.q1Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoA.q1Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("a1_situacion", valueRef)}
-                          className={`${formData.a1_situacion === valueRef ? optSelectedClass : optUnselectedClass} ${idx === 4 ? "sm:col-span-2" : ""}`}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.a1_situacion && <p className="text-xs text-red-400 font-medium">{errors.a1_situacion}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoA.q2}</label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {t.caminoA.q2Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoA.q2Options[idx];
-                      const isSelected = formData.a2_objetivos.includes(valueRef);
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectMultiple("a2_objetivos", valueRef, 3)}
-                          className={isSelected ? optSelectedClass : optUnselectedClass}
-                        >
-                          <span>{opt}</span>
-                          {isSelected && <span className="text-current font-bold text-xs">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.a2_objetivos && <p className="text-xs text-red-400 font-medium">{errors.a2_objetivos}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoA.q3}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoA.q3Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoA.q3Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("a3_panel", valueRef)}
-                          className={formData.a3_panel === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.a3_panel && <p className="text-xs text-red-400 font-medium">{errors.a3_panel}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoA.q4}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoA.q4Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoA.q4Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("a4_identidad", valueRef)}
-                          className={formData.a4_identidad === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.a4_identidad && <p className="text-xs text-red-400 font-medium">{errors.a4_identidad}</p>}
-                </div>
-              </div>
-            )}
-
-            {/* CAMINO B: E-commerce */}
-            {getPath === "B" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoB.q1}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {t.caminoB.q1Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoB.q1Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("b1_venta", valueRef)}
-                          className={formData.b1_venta === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.b1_venta && <p className="text-xs text-red-400 font-medium">{errors.b1_venta}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoB.q2}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {t.caminoB.q2Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoB.q2Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("b2_cantidad", valueRef)}
-                          className={formData.b2_cantidad === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.b2_cantidad && <p className="text-xs text-red-400 font-medium">{errors.b2_cantidad}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoB.q3}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoB.q3Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoB.q3Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("b3_inventario", valueRef)}
-                          className={formData.b3_inventario === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.b3_inventario && <p className="text-xs text-red-400 font-medium">{errors.b3_inventario}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoB.q4}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {t.caminoB.q4Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoB.q4Options[idx];
-                      const isSelected = formData.b4_pagos.includes(valueRef);
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectMultiple("b4_pagos", valueRef)}
-                          className={`${isSelected ? optSelectedClass : optUnselectedClass} ${idx === 4 ? "sm:col-span-2" : ""}`}
-                        >
-                          <span>{opt}</span>
-                          {isSelected && <span className="text-current font-bold text-xs">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.b4_pagos && <p className="text-xs text-red-400 font-medium">{errors.b4_pagos}</p>}
-                </div>
-              </div>
-            )}
-
-            {/* CAMINO C: Sistema con panel de gestión */}
-            {getPath === "C" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoC.q1}</label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {t.caminoC.q1Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoC.q1Options[idx];
-                      const isSelected = formData.c1_gestionar.includes(valueRef);
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectMultiple("c1_gestionar", valueRef, 3)}
-                          className={`${isSelected ? optSelectedClass : optUnselectedClass} ${idx === 8 ? "sm:col-span-2" : ""}`}
-                        >
-                          <span>{opt}</span>
-                          {isSelected && <span className="text-current font-bold text-xs">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.c1_gestionar && <p className="text-xs text-red-400 font-medium">{errors.c1_gestionar}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoC.q2}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoC.q2Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoC.q2Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("c2_inicio", valueRef)}
-                          className={formData.c2_inicio === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.c2_inicio && <p className="text-xs text-red-400 font-medium">{errors.c2_inicio}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoC.q3}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoC.q3Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoC.q3Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("c3_usuarios", valueRef)}
-                          className={formData.c3_usuarios === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.c3_usuarios && <p className="text-xs text-red-400 font-medium">{errors.c3_usuarios}</p>}
-                </div>
-              </div>
-            )}
-
-            {/* CAMINO D: Automatización o Agente de IA */}
-            {getPath === "D" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoD.q1}</label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {t.caminoD.q1Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoD.q1Options[idx];
-                      const isSelected = formData.d1_automatizar.includes(valueRef);
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectMultiple("d1_automatizar", valueRef, 3)}
-                          className={isSelected ? optSelectedClass : optUnselectedClass}
-                        >
-                          <span>{opt}</span>
-                          {isSelected && <span className="text-[var(--color-accent)] font-bold text-xs">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.d1_automatizar && <p className="text-xs text-red-400 font-medium">{errors.d1_automatizar}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoD.q2}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoD.q2Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoD.q2Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("d2_sistema_actual", valueRef)}
-                          className={formData.d2_sistema_actual === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.d2_sistema_actual && <p className="text-xs text-red-400 font-medium">{errors.d2_sistema_actual}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoD.q3}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoD.q3Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoD.q3Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("d3_whatsapp_business", valueRef)}
-                          className={formData.d3_whatsapp_business === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.d3_whatsapp_business && <p className="text-xs text-red-400 font-medium">{errors.d3_whatsapp_business}</p>}
-                </div>
-              </div>
-            )}
-
-            {/* CAMINO E: API o Backend */}
-            {getPath === "E" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoE.q1}</label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {t.caminoE.q1Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoE.q1Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("e1_proposito", valueRef)}
-                          className={formData.e1_proposito === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.e1_proposito && <p className="text-xs text-red-400 font-medium">{errors.e1_proposito}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoE.q2}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {t.caminoE.q2Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoE.q2Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("e2_documentacion", valueRef)}
-                          className={formData.e2_documentacion === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.e2_documentacion && <p className="text-xs text-red-400 font-medium">{errors.e2_documentacion}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoE.q3}</label>
-                  <input
-                    type="text"
-                    name="e3_stack"
-                    value={formData.e3_stack}
-                    onChange={handleTextChange}
-                    placeholder="e.g. React Native, Node, .NET"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* CAMINO F: MVP de producto digital */}
-            {getPath === "F" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoF.q1}</label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {t.caminoF.q1Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoF.q1Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("f1_etapa", valueRef)}
-                          className={formData.f1_etapa === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.f1_etapa && <p className="text-xs text-red-400 font-medium">{errors.f1_etapa}</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoF.q2}</label>
-                  <textarea
-                    name="f2_problema"
-                    value={formData.f2_problema}
-                    onChange={handleTextChange}
-                    placeholder="..."
-                    maxLength={300}
-                    className={inputClass}
-                  />
-                  <div className="flex justify-between items-center text-xs">
-                    <span>{errors.f2_problema && <span className="text-red-400 font-medium">{errors.f2_problema}</span>}</span>
-                    <span className="text-[var(--color-muted)]">{formData.f2_problema.length}/300</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoF.q3}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {t.caminoF.q3Options.map((opt, idx) => {
-                      const valueRef = dict.es.caminoF.q3Options[idx];
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleSelectSingle("f3_financiamiento", valueRef)}
-                          className={formData.f3_financiamiento === valueRef ? optSelectedClass : optUnselectedClass}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {errors.f3_financiamiento && <p className="text-xs text-red-400 font-medium">{errors.f3_financiamiento}</p>}
-                </div>
-              </div>
-            )}
-
-            {/* CAMINO G: No tengo claro */}
-            {getPath === "G" && (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.caminoG.q1}</label>
-                  <textarea
-                    name="g1_problema"
-                    value={formData.g1_problema}
-                    onChange={handleTextChange}
-                    placeholder="..."
-                    maxLength={500}
-                    className={inputClass}
-                  />
-                  <div className="flex justify-between items-center text-xs">
-                    <span>{errors.g1_problema && <span className="text-red-400 font-medium">{errors.g1_problema}</span>}</span>
-                    <span className="text-[var(--color-muted)]">{formData.g1_problema.length}/500</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Navigation */}
-            <div className="flex justify-between pt-6 border-t border-[var(--color-border)]">
-              <button
-                onClick={handleBack}
-                className="px-5 py-3 border border-[var(--color-border)] rounded hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-all duration-200 flex items-center gap-2 text-sm cursor-pointer text-[var(--color-muted)]"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {t.steps.atras}
-              </button>
-              <button
-                onClick={handleNext}
-                className={btnNextClass}
-              >
-                {t.steps.siguiente}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 4: Tiempos y Presupuesto */}
-        {step === 4 && (
-          <motion.div
-            key="step4"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="space-y-8"
-          >
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-[var(--color-muted)] uppercase tracking-wider">{t.steps.step} 4 / 5</span>
-              <SpotlightHeading as="h2" className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-[var(--color-fg)] tracking-tight">
-                {t.step4.title}
-              </SpotlightHeading>
-            </div>
-
-            <div className="space-y-6">
-              {/* Q3.1 */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold flex items-center gap-2 text-[var(--color-fg)]">
-                  <Calendar className="w-4 h-4 text-[var(--color-fg)]" />
-                  {t.step4.qTime}
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {t.step4.timeOptions.map((opt, idx) => {
-                    const valueRef = dict.es.step4.timeOptions[idx];
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectSingle("tiempos_urgencia", valueRef)}
-                        className={`${formData.tiempos_urgencia === valueRef ? optSelectedClass : optUnselectedClass} ${idx === 4 ? "sm:col-span-2" : ""}`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.tiempos_urgencia && <p className="text-xs text-red-400 font-medium">{errors.tiempos_urgencia}</p>}
-              </div>
-
-              {/* Q3.2 */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold flex items-center gap-2 text-[var(--color-fg)]">
-                  <DollarSign className="w-4 h-4 text-[var(--color-fg)]" />
-                  {t.step4.qBudget}
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {t.step4.budgetOptions.map((opt, idx) => {
-                    const valueRef = dict.es.step4.budgetOptions[idx];
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectSingle("tiempos_presupuesto", valueRef)}
-                        className={formData.tiempos_presupuesto === valueRef ? optSelectedClass : optUnselectedClass}
-                      >
-                        <span>{opt}</span>
-                        {valueRef === "Menos de $800 USD" && (
-                          <span className="block text-[11px] text-[var(--color-muted)] font-normal mt-1.5 leading-tight">
-                            {t.step4.budgetWarningLabel}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {formData.tiempos_presupuesto === "Menos de $800 USD" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    className="p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl text-xs text-amber-300 flex gap-3 items-start leading-relaxed mt-2"
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
-                    <span>{t.step4.budgetWarningBanner}</span>
-                  </motion.div>
-                )}
-                {errors.tiempos_presupuesto && <p className="text-xs text-red-400 font-medium">{errors.tiempos_presupuesto}</p>}
-              </div>
-
-              {/* Q3.3 */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step4.qPublicidad}</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {t.step4.publicidadOptions.map((opt, idx) => {
-                    const valueRef = dict.es.step4.publicidadOptions[idx];
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectSingle("tiempos_publicidad", valueRef)}
-                        className={`${formData.tiempos_publicidad === valueRef ? optSelectedClass : optUnselectedClass} ${idx === 4 ? "sm:col-span-2" : ""}`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Navigation */}
-            <div className="flex justify-between pt-6 border-t border-[var(--color-border)]">
-              <button
-                onClick={handleBack}
-                className={btnBackClass}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {t.steps.atras}
-              </button>
-              <button
-                onClick={handleNext}
-                className={btnNextClass}
-              >
-                {t.steps.siguiente}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 5: Tu Contacto */}
-        {step === 5 && (
-          <motion.div
-            key="step5"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="space-y-8"
-          >
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-[var(--color-muted)] uppercase tracking-wider">{t.steps.step} 5 / 5</span>
-              <SpotlightHeading as="h2" className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-[var(--color-fg)] tracking-tight">
-                {t.step5.title}
-              </SpotlightHeading>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="absolute opacity-0 -z-50 pointer-events-none w-0 h-0 overflow-hidden">
-                <input
-                  type="text"
-                  name="honeypot"
-                  value={formData.honeypot}
-                  onChange={handleTextChange}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  placeholder="Do not fill this if you are human"
-                />
-              </div>
-
-              {/* Grouped Contact Info Card */}
-              <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-6 space-y-5 shadow-inner">
-                {/* Row 1: Name and Email */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-mono uppercase tracking-wider text-[var(--color-muted)]">{t.step5.name}</label>
-                    <input
-                      type="text"
-                      name="contacto_nombre"
-                      value={formData.contacto_nombre}
-                      onChange={handleTextChange}
-                      placeholder={t.step5.placeholderName}
-                      className={inputClass}
-                    />
-                    {errors.contacto_nombre && <p className="text-xs text-red-400 font-medium">{errors.contacto_nombre}</p>}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-mono uppercase tracking-wider text-[var(--color-muted)]">{t.step5.email}</label>
-                    <input
-                      type="email"
-                      name="contacto_email"
-                      value={formData.contacto_email}
-                      onChange={handleTextChange}
-                      placeholder={t.step5.placeholderEmail}
-                      className={inputClass}
-                    />
-                    {errors.contacto_email && <p className="text-xs text-red-400 font-medium">{errors.contacto_email}</p>}
-                  </div>
-                </div>
-
-                {/* Row 2: WhatsApp */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-mono uppercase tracking-wider text-[var(--color-muted)]">{t.step5.whatsapp}</label>
-                  <input
-                    type="tel"
-                    name="contacto_whatsapp"
-                    value={formData.contacto_whatsapp}
-                    onChange={handleTextChange}
-                    placeholder={t.step5.placeholderWhatsapp}
-                    className={inputClass}
-                  />
-                  {errors.contacto_whatsapp && <p className="text-xs text-red-400 font-medium">{errors.contacto_whatsapp}</p>}
-                </div>
-              </div>
-
-              {/* Referral Origin (Grid of cards) */}
-              <div className="space-y-3">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step5.qOrigin}</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {t.step5.originOptions.map((opt, idx) => {
-                    const valueRef = dict.es.step5.originOptions[idx];
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectSingle("contacto_origen", valueRef)}
-                        className={`${formData.contacto_origen === valueRef ? optSelectedClass : optUnselectedClass} ${idx === 4 ? "sm:col-span-2" : ""}`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Notes */}
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-[var(--color-fg)]">{t.step5.qNotes}</label>
-                <textarea
-                  name="contacto_notas"
-                  value={formData.contacto_notas}
-                  onChange={handleTextChange}
-                  placeholder={t.step5.placeholderNotes}
-                  className={inputClass}
-                  rows={4}
-                />
-              </div>
-
-              {errors.submit && (
-                <div className="p-4 bg-red-900/10 border border-red-900/30 rounded-xl text-xs text-red-400 font-body">
-                  {errors.submit}
-                </div>
-              )}
-
-              <div className="flex justify-between pt-6 border-t border-[var(--color-border)]">
+          <div className="space-y-2">
+            <span className="block text-xs font-medium text-[var(--fg)]">
+              {t.step2.qMarket} *
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {t.step2.markets.map((m) => (
                 <button
+                  key={m.id}
                   type="button"
-                  onClick={handleBack}
-                  className={btnBackClass}
-                  disabled={isSubmitting}
+                  onClick={() => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      ubicacion_id: m.id,
+                      ubicacion_label: m.label,
+                      tiempos_presupuesto_id: "",
+                      tiempos_presupuesto_label: "",
+                    }));
+                    clearError("ubicacion_id");
+                  }}
+                  className={formData.ubicacion_id === m.id ? optionSelected : optionDefault}
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  {t.steps.atras}
+                  {m.label}
                 </button>
+              ))}
+            </div>
+            {errors.ubicacion_id && (
+              <p className="text-xs text-[var(--accent)]">{errors.ubicacion_id}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <span className="block text-xs font-medium text-[var(--fg)]">
+              {t.step2.qTime} *
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {t.step2.timeOptions.map((opt) => (
                 <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={btnNextClass}
+                  key={opt}
+                  type="button"
+                  onClick={() => {
+                    setFormData((prev) => ({ ...prev, tiempos_urgencia: opt }));
+                    clearError("tiempos_urgencia");
+                  }}
+                  className={formData.tiempos_urgencia === opt ? optionSelected : optionDefault}
                 >
-                  {isSubmitting ? (
-                    t.steps.enviando
-                  ) : (
-                    <>
-                      {t.steps.enviar}
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
+                  {opt}
                 </button>
-              </div>
-            </form>
-          </motion.div>
-        )}
-
-        {/* STEP 6: Confirmation success message */}
-        {step === 6 && isSuccess && (
-          <motion.div
-            key="success"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 350, damping: 28 }}
-            className="text-center py-10 px-4 sm:py-16 sm:px-8 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-xl"
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(var(--spotlight-color),0.06)_0%,transparent_70%)] pointer-events-none" />
-            
-            <div className="flex justify-center">
-              <div className="p-3 bg-[var(--color-fg)]/[0.04] rounded-full border border-[var(--color-border)]">
-                <CheckCircle className="w-12 h-12 text-[#00F5A0]" />
-              </div>
+              ))}
             </div>
-            
-            <div className="space-y-3">
-              <h2 className="text-2xl md:text-3xl font-bold font-display text-[var(--color-fg)] tracking-tight">{t.steps.successTitle}</h2>
-              <p className="text-[var(--color-fg)] text-sm md:text-base max-w-md mx-auto leading-relaxed font-body">
-                {t.steps.successDesc}
-                <span className="font-bold text-[var(--color-fg)]">{formData.negocio_actividad}</span>.
-              </p>
+            {errors.tiempos_urgencia && (
+              <p className="text-xs text-[var(--accent)]">{errors.tiempos_urgencia}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <div>
+              <span className="block text-xs font-medium text-[var(--fg)]">
+                {t.step2.qBudget} *
+              </span>
+              <span className="text-xs text-[var(--subtle)]">
+                {isEuro ? t.step2.budgetHintEur : t.step2.budgetHintUsd}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {budgetList.map((opt, idx) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      tiempos_presupuesto_id: opt.id,
+                      tiempos_presupuesto_label: opt.label,
+                    }));
+                    clearError("tiempos_presupuesto_id");
+                  }}
+                  className={`${
+                    formData.tiempos_presupuesto_id === opt.id ? optionSelected : optionDefault
+                  } ${idx === budgetList.length - 1 ? "sm:col-span-2" : ""}`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
 
-            <div className="pt-8 border-t border-[var(--color-border)] space-y-4 max-w-sm mx-auto">
-              <p className="text-xs text-[var(--color-muted)] font-semibold uppercase tracking-wider">{t.steps.successTalkBefore}</p>
-              
-              <div className="grid grid-cols-1 gap-2">
-                <a
-                  href="https://wa.me/543412282853"
+            {formData.tiempos_presupuesto_id === "below_floor" && (
+              <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--fg)] flex gap-2 items-start leading-relaxed">
+                <AlertCircle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{t.step2.belowFloorNote}</span>
+              </div>
+            )}
+
+            {errors.tiempos_presupuesto_id && (
+              <p className="text-xs text-[var(--accent)]">{errors.tiempos_presupuesto_id}</p>
+            )}
+          </div>
+
+          <div className="flex justify-between pt-3 border-t border-[var(--border)]">
+            <button type="button" onClick={goBack} className="btn-ghost text-xs py-2 px-4">
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.header.back}</span>
+            </button>
+            <button type="button" onClick={goNext} className="btn-accent text-xs py-2.5 px-5">
+              <span>{t.header.next}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3 */}
+      {step === 3 && (
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-7 space-y-5"
+        >
+          <h2 className="text-lg font-semibold text-[var(--fg)]">{t.step3.title}</h2>
+
+          <div className="sr-only" aria-hidden="true">
+            <input
+              type="text"
+              name="honeypot"
+              value={formData.honeypot}
+              onChange={handleText}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="contacto_nombre" className="block text-xs font-medium text-[var(--fg)]">
+                {t.step3.name} *
+              </label>
+              <input
+                id="contacto_nombre"
+                type="text"
+                name="contacto_nombre"
+                value={formData.contacto_nombre}
+                onChange={handleText}
+                placeholder={t.step3.placeholderName}
+                aria-describedby={errors.contacto_nombre ? "err-name" : undefined}
+                className={inputClass}
+              />
+              {errors.contacto_nombre && (
+                <p id="err-name" className="text-xs text-[var(--accent)]">
+                  {errors.contacto_nombre}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="negocio_nombre" className="block text-xs font-medium text-[var(--fg)]">
+                {t.step3.business} *
+              </label>
+              <input
+                id="negocio_nombre"
+                type="text"
+                name="negocio_nombre"
+                value={formData.negocio_nombre}
+                onChange={handleText}
+                placeholder={t.step3.placeholderBusiness}
+                aria-describedby={errors.negocio_nombre ? "err-biz" : undefined}
+                className={inputClass}
+              />
+              {errors.negocio_nombre && (
+                <p id="err-biz" className="text-xs text-[var(--accent)]">
+                  {errors.negocio_nombre}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="contacto_whatsapp" className="block text-xs font-medium text-[var(--fg)]">
+                {t.step3.whatsapp} *
+              </label>
+              <input
+                id="contacto_whatsapp"
+                type="tel"
+                name="contacto_whatsapp"
+                value={formData.contacto_whatsapp}
+                onChange={handleText}
+                placeholder={t.step3.placeholderWhatsapp}
+                aria-describedby={errors.contacto_whatsapp ? "err-wa" : undefined}
+                className={inputClass}
+              />
+              {errors.contacto_whatsapp && (
+                <p id="err-wa" className="text-xs text-[var(--accent)]">
+                  {errors.contacto_whatsapp}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="contacto_email" className="block text-xs font-medium text-[var(--fg)]">
+                {t.step3.email} *
+              </label>
+              <input
+                id="contacto_email"
+                type="email"
+                name="contacto_email"
+                value={formData.contacto_email}
+                onChange={handleText}
+                placeholder={t.step3.placeholderEmail}
+                aria-describedby={errors.contacto_email ? "err-email" : undefined}
+                className={inputClass}
+              />
+              {errors.contacto_email && (
+                <p id="err-email" className="text-xs text-[var(--accent)]">
+                  {errors.contacto_email}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="contacto_notas" className="block text-xs font-medium text-[var(--fg)]">
+              {t.step3.notes}
+            </label>
+            <input
+              id="contacto_notas"
+              type="text"
+              name="contacto_notas"
+              value={formData.contacto_notas}
+              onChange={handleText}
+              placeholder={t.step3.placeholderNotes}
+              className={inputClass}
+            />
+          </div>
+
+          <div className="space-y-1.5 pt-1">
+            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[var(--muted)] leading-relaxed">
+              <input
+                type="checkbox"
+                checked={formData.consent}
+                onChange={(e) => {
+                  setFormData((prev) => ({ ...prev, consent: e.target.checked }));
+                  clearError("consent");
+                }}
+                className="mt-0.5 w-4 h-4 accent-[var(--accent)] rounded cursor-pointer"
+              />
+              <span>
+                {t.step3.consentPrefix}{" "}
+                <Link
+                  href="/privacidad"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 p-4 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-bg)] rounded-xl text-sm transition-all duration-200 font-bold font-body"
+                  className="text-[var(--fg)] underline underline-offset-2 font-medium"
                 >
-                  <MessageSquare className="w-4 h-4 text-[var(--color-bg)]" />
-                  {t.steps.whatsappText}
-                </a>
-                <a
-                  href="mailto:contact@malcombuilder.com"
-                  className="flex items-center justify-center gap-2 p-4 bg-transparent hover:bg-[var(--color-fg)]/5 border border-[var(--color-border)] hover:border-[var(--color-fg)]/30 rounded-xl text-sm text-[var(--color-fg)] transition-all duration-200 font-semibold font-body"
-                >
-                  contact@malcombuilder.com
-                </a>
-              </div>
+                  {t.step3.consentLink}
+                </Link>{" "}
+                {t.step3.consentSuffix}
+              </span>
+            </label>
+            {errors.consent && (
+              <p className="text-xs text-[var(--accent)]">{errors.consent}</p>
+            )}
+          </div>
+
+          {errors.submit && (
+            <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--fg)]">
+              {errors.submit}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+
+          <div className="flex justify-between pt-3 border-t border-[var(--border)]">
+            <button
+              type="button"
+              onClick={goBack}
+              disabled={isSubmitting}
+              className="btn-ghost text-xs py-2 px-4"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.header.back}</span>
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn-accent text-xs py-2.5 px-5 disabled:opacity-50"
+            >
+              <span>{isSubmitting ? t.header.submitting : t.header.submit}</span>
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }
-

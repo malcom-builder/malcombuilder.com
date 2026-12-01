@@ -8,14 +8,9 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
-  // Report Core Web Vitals to Google Analytics
   useReportWebVitals((metric) => {
-    if (
-      GA_ID &&
-      typeof window !== "undefined" &&
-      typeof (window as any).gtag === "function"
-    ) {
-      (window as any).gtag("event", metric.name, {
+    if (GA_ID && typeof window !== "undefined" && typeof window.gtag === "function") {
+      window.gtag("event", metric.name, {
         value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value),
         event_category: "Web Vitals",
         event_label: metric.id,
@@ -26,13 +21,9 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {/* Vercel Web Analytics */}
       <Analytics />
-
-      {/* Vercel Speed Insights */}
       <SpeedInsights />
 
-      {/* Google Analytics 4 Script Injection */}
       {GA_ID && (
         <>
           <Script

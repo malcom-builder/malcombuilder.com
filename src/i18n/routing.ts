@@ -4,7 +4,7 @@ import { createNavigation } from "next-intl/navigation";
 export const routing = defineRouting({
   locales: ["es", "en"],
   defaultLocale: "en",
-  localeDetection: false, // URL is the single source of truth; ignores Accept-Language header
+  localeDetection: true,
 });
 
 export const { Link, redirect, usePathname, useRouter, getPathname } =

@@ -1,61 +1,92 @@
-"use client";
+import { ArrowRight } from "lucide-react";
+import { getAppMessages } from "@/lib/i18n-messages";
+import { TrackedInternalLink } from "@/components/ui/TrackedLink";
+import { Reveal } from "@/components/ui/Reveal";
 
-import { useTranslations } from "next-intl";
-import { motion } from "framer-motion";
-import { FadeIn } from "@/components/ui/FadeIn";
-import { Link } from "@/i18n/routing";
-import { SpotlightHeading } from "@/components/ui/SpotlightHeading";
-import { trackCTA } from "@/lib/analytics";
+interface CTAProps {
+  locale: string;
+  compact?: boolean;
+  customLabel?: string;
+  customTitle?: string;
+  customButton?: string;
+  briefHref?: string;
+}
 
-export function CTA() {
-  const t = useTranslations("cta");
+export function CTA({
+  locale,
+  compact = false,
+  customLabel,
+  customTitle,
+  customButton,
+  briefHref = "/brief",
+}: CTAProps) {
+  const t = getAppMessages(locale);
+  const isEn = locale === "en";
+
+  const title = customTitle ?? t.cta.title;
+  const buttonText = customButton ?? t.cta.primary;
+
+  if (!compact || customTitle) {
+    return (
+      <section
+        aria-label={customLabel ?? t.cta.index}
+        className="rounded border border-[var(--border)] bg-[var(--surface-card)] p-7 sm:p-10 text-center space-y-5"
+      >
+        <p className="font-mono text-xs text-[var(--accent)]">
+          {customLabel ?? t.cta.index}
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-[var(--fg)] tracking-tight max-w-2xl mx-auto">
+          {title}
+        </h2>
+        <p className="text-sm sm:text-base text-[var(--muted)] max-w-xl mx-auto leading-relaxed">
+          {t.cta.subtitle}
+        </p>
+        <div className="pt-2 flex justify-center">
+          <TrackedInternalLink
+            href={briefHref}
+            trackLabel="Brief Page CTA"
+            trackLocation="CaseCTA"
+            className="btn-v4"
+          >
+            <span>{buttonText}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </TrackedInternalLink>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section 
-      id="cta" 
-      className="py-36 md:py-56 flex flex-col items-center justify-center text-center"
+    <section
+      id="contact"
+      aria-label={t.cta.index}
+      className="mx-auto max-w-[600px] pt-24 pb-32 md:pt-28 md:pb-40 text-center scroll-mt-20"
     >
-      <div className="container">
-        <FadeIn>
-          <div className="flex flex-col items-center gap-8 max-w-4xl mx-auto">
-            {/* Pre-título */}
-            <span 
-              className="text-xs sm:text-sm tracking-widest text-zinc-500 uppercase font-mono font-medium"
-              style={{ fontFamily: "var(--font-mono)" }}
-            >
-              {t("pre_title")}
-            </span>
+      <Reveal className="space-y-5">
+        <p className="font-mono text-sm text-[var(--accent)]">
+          {isEn ? "What's Next?" : "¿Qué sigue?"}
+        </p>
 
-            {/* H2 / Gancho Principal */}
-            <SpotlightHeading 
-              as="h2" 
-              className="heading"
-              style={{ color: "var(--color-fg)" }}
-            >
-              {t("heading")}
-            </SpotlightHeading>
-            {/* El Botón Masivo */}
-            <div className="mt-4">
-              <Link href="/brief" onClick={() => trackCTA("Brief Form", "Final CTA Section")} style={{ textDecoration: "none" }}>
-                <motion.span
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 22 }}
-                  className="inline-flex items-center justify-center px-10 py-5 bg-white text-black font-bold text-lg sm:text-xl rounded-lg cursor-pointer hover:shadow-[0_0_40px_rgba(255, 255, 255,0.3)] active:shadow-[inset_0_2px_8px_rgba(255, 255, 255,0.25)] select-none transition-shadow duration-300 btn-glow-trigger"
-                >
-                  {t("button_text")}
-                </motion.span>
-              </Link>
-            </div>
+        <h2 className="text-[clamp(2rem,5vw,3.1rem)] font-bold tracking-tight text-[var(--fg)] leading-tight">
+          {isEn ? "Get In Touch" : "Hablemos de tu proyecto"}
+        </h2>
 
-            {/* Subtexto de fricción baja */}
-            <p className="text-sm sm:text-base text-zinc-500 font-medium tracking-wide">
-              {t("sub")}
-            </p>
-          </div>
-        </FadeIn>
-      </div>
+        <p className="text-base text-[var(--muted)] leading-relaxed">
+          {t.cta.subtitle}
+        </p>
+
+        <div className="pt-4 flex justify-center">
+          <TrackedInternalLink
+            href={briefHref}
+            trackLabel="Contact V4 Brief"
+            trackLocation="Contact"
+            className="btn-v4"
+          >
+            <span>{buttonText}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </TrackedInternalLink>
+        </div>
+      </Reveal>
     </section>
   );
 }
-

@@ -1,67 +1,140 @@
-// ─── Services ────────────────────────────────────────────────────────────────
-export interface Service {
-  id: string;
-  icon: string;
-  titleKey: string;
-  descKey: string;
-}
+export type ProjectGroup = "automation" | "systems" | "web";
 
-export const services: Service[] = [
-  { id: "company-building", icon: "Building2", titleKey: "services.items.0.title", descKey: "services.items.0.desc" },
-  { id: "ai-integration",   icon: "Cpu",       titleKey: "services.items.1.title", descKey: "services.items.1.desc" },
-  { id: "tech-strategy",    icon: "Layers",    titleKey: "services.items.2.title", descKey: "services.items.2.desc" },
-  { id: "mvp-dev",          icon: "Zap",       titleKey: "services.items.3.title", descKey: "services.items.3.desc" },
-];
-
-// ─── Projects ─────────────────────────────────────────────────────────────────
 export interface Project {
   id: string;
   slug: string;
-  category: string;
+  group: ProjectGroup;
   title: string;
-  metric: string;
-  url: string;
+  url?: string;
   github?: string;
+  location: string;
+  year: string;
   techStack: string[];
-  spotlightImage?: string;
+  previewImage: string;
+  secondaryImage?: string;
+  darkSurface?: boolean;
+  briefProfile: "automatizacion" | "sistema" | "web" | "agencia";
 }
 
 export const projects: Project[] = [
-  { id: '01', slug: 'zolfo-medicina-estetica', category: 'Portal Médico',      title: 'Zolfo Medicina Estética', metric: 'Lighthouse 100',   url: 'https://zolfoestetica.com.ar',                                            techStack: ['Next.js', 'React', 'Supabase', 'Vercel'], spotlightImage: '/images/projects/zolfo-estetica/zolfo-card-spotlight.webp' },
-  { id: '02', slug: 'nurestetica',              category: 'Web Institucional',  title: 'NurEstética',             metric: 'Real Score 100', url: 'https://nurestetica.com.ar',                                               techStack: ['Next.js', 'React', 'Tailwind', 'Vercel'], spotlightImage: '/images/projects/nur-estetica/nur-card-spotlight.jpg' },
-  { id: '03', slug: 'authmotion',               category: 'IAM System',         title: 'AuthMotion',              metric: 'Open Source',    url: 'https://authmotion.malcombuilder.com',    techStack: ['.NET 10', 'SQL Server', 'Docker', 'EF Core'], spotlightImage: '/images/projects/auth-motion/auth-motion-spotlight.webp' },
-  { id: '04', slug: 'smartwallet',              category: 'Fintech',            title: 'SmartWallet',             metric: 'Double-Entry',   url: 'https://smartwallet.malcombuilder.com',    techStack: ['.NET 8', 'SQL Server', 'Azure', 'Docker'], spotlightImage: '/images/projects/smart-wallet/hero.webp' },
-  { id: '05', slug: 'malcombuilder',            category: 'Portfolio',          title: 'malcombuilder.com',       metric: 'AI-native',      url: 'https://malcombuilder.com',                                                techStack: ['Next.js', 'React', 'Tailwind', 'Framer Motion', 'next-intl', 'Vercel'] },
-  { id: '06', slug: 'pulse',                    category: 'Monitoring',         title: 'Pulse',                   metric: '24/7 Uptime',    url: 'https://pulse.malcombuilder.com',                                          techStack: ['Next.js', 'Supabase', 'Telegram API', 'Vercel'] },
+  {
+    id: "01",
+    slug: "whatsapp-ia",
+    group: "automation",
+    title: "Agente WhatsApp IA & CRM",
+    location: "Python · FastAPI · Gemini",
+    year: "2026",
+    techStack: ["Python", "FastAPI", "Gemini IA", "WhatsApp API", "Google Calendar", "Notion CRM"],
+    previewImage: "/images/projects/whatsapp-agent/simulator-crm.png",
+    secondaryImage: "/images/projects/whatsapp-agent/showroom-malcom.png",
+    briefProfile: "automatizacion",
+  },
+  {
+    id: "02",
+    slug: "authmotion",
+    group: "systems",
+    title: "AuthMotion",
+    url: "https://authmotion.malcombuilder.com",
+    location: ".NET 10 · IAM",
+    year: "2026",
+    techStack: [".NET 10", "C#", "SQL Server", "PASETO", "2FA TOTP", "Docker"],
+    previewImage: "/images/projects/auth-motion/card-overview.webp",
+    secondaryImage: "/images/projects/auth-motion/card-credentials.webp",
+    darkSurface: true,
+    briefProfile: "sistema",
+  },
+  {
+    id: "03",
+    slug: "cashflow-bot",
+    group: "automation",
+    title: "Bot de Caja & Presupuesto",
+    location: "Telegram / WA · Sheets & SQL",
+    year: "2026",
+    techStack: ["Telegram Bot", "WhatsApp", "Apps Script", "Google Sheets", "SQL", "Reportes"],
+    previewImage: "/images/projects/cashflow-bot/chat-ledger.png",
+    darkSurface: true,
+    briefProfile: "automatizacion",
+  },
+  {
+    id: "04",
+    slug: "pulse",
+    group: "automation",
+    title: "Pulse",
+    url: "https://pulse.malcombuilder.com",
+    location: "Bots · Telemetría 24/7",
+    year: "2026",
+    techStack: ["Next.js", "TypeScript", "Supabase", "Telegram Bot", "Gemini IA", "Resend"],
+    previewImage: "/images/projects/pulse/stats.webp",
+    secondaryImage: "/images/projects/pulse/report.webp",
+    darkSurface: true,
+    briefProfile: "automatizacion",
+  },
+  {
+    id: "05",
+    slug: "zolfo-medicina-estetica",
+    group: "web",
+    title: "Zolfo Medicina Estética",
+    url: "https://zolfoestetica.com.ar",
+    location: "Argentina",
+    year: "2026",
+    techStack: ["Next.js 15", "React 19", "TypeScript", "Supabase /admin", "GA4 / Ads"],
+    previewImage: "/images/projects/zolfo-estetica/zolfo-hero.png",
+    secondaryImage: "/images/projects/zolfo-estetica/zolfo-panel-admin.png",
+    briefProfile: "web",
+  },
+  {
+    id: "06",
+    slug: "smartwallet",
+    group: "systems",
+    title: "SmartWallet",
+    url: "https://smartwallet.malcombuilder.com",
+    location: ".NET 8 · Ledger ACID",
+    year: "2026",
+    techStack: [".NET 8", "C# CQRS", "SQL Server", "Double-Entry", "Polly", "Docker"],
+    previewImage: "/images/projects/smart-wallet/dashboard.webp",
+    secondaryImage: "/images/projects/smart-wallet/swap.webp",
+    darkSurface: true,
+    briefProfile: "sistema",
+  },
+  {
+    id: "07",
+    slug: "nurestetica",
+    group: "web",
+    title: "NurEstética",
+    url: "https://nurestetica.com.ar",
+    location: "Argentina",
+    year: "2026",
+    techStack: ["Next.js 15", "React 19", "Tailwind CSS", "Meta Pixel", "Vercel"],
+    previewImage: "/images/projects/nur-estetica/nur-hero.png",
+    secondaryImage: "/images/projects/nur-estetica/nur-ui-ux.png",
+    briefProfile: "web",
+  },
 ];
 
-// ─── Stack ────────────────────────────────────────────────────────────────────
-export interface StackItem {
-  label: string;
-  color: string;
+export interface StackCategory {
+  id: string;
+  items: string[];
 }
 
-export const stackItems: StackItem[] = [
-  { label: "Next.js",       color: "#ffffff" },
-  { label: "React",         color: "#61DAFB" },
-  { label: "TypeScript",    color: "#3178C6" },
-  { label: "C#",            color: "#68217A" },
-  { label: ".NET",          color: "#512BD4" },
-  { label: "Docker",        color: "#2496ED" },
-  { label: "SQL Server",    color: "#CC292B" },
-  { label: "Azure",         color: "#0078D4" },
-  { label: "Vercel",        color: "#ffffff" },
-  { label: "Tailwind",      color: "#06B6D4" },
-  { label: "Framer Motion", color: "#FF4154" },
-  { label: "Supabase",      color: "#3ECF8E" },
-  { label: "GitHub",        color: "#ffffff" },
+export const stackCategories: StackCategory[] = [
+  {
+    id: "backend",
+    items: [".NET 10 / C#", "Python", "FastAPI", "REST APIs", "SQL Server", "PostgreSQL"],
+  },
+  {
+    id: "automation",
+    items: ["WhatsApp API", "Telegram Bots", "Gemini / OpenAI", "Google Sheets & Calendar"],
+  },
+  {
+    id: "frontend",
+    items: ["React 19", "Next.js 15", "TypeScript", "Tailwind CSS", "Supabase"],
+  },
 ];
 
-// ─── Social Links ─────────────────────────────────────────────────────────────
 export const socialLinks = {
-  email:     "contact@malcombuilder.com",
-  whatsapp:  "https://wa.me/543412282853",
-  linkedin:  "https://linkedin.com/in/malcom-foca",
-  github:    "https://github.com/malcom-builder",
+  email: "contact@malcombuilder.com",
+  whatsapp: "https://wa.me/543412282853",
+  github: "https://github.com/MalcomFoca",
+  linkedin: "https://linkedin.com/in/malcom-foca",
   instagram: "https://instagram.com/malcom.builder",
 };
